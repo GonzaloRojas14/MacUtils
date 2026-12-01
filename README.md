@@ -1,98 +1,138 @@
 # MacUtils
 
-**Temperaturas, consumo e historial del portapapeles en la barra de menú. Nativa, liviana y con diseño Liquid Glass.**
+**Monitor del sistema, apps, volumen por app, limpieza de disco e historial del portapapeles en un solo ícono de la barra de menú. Nativa, liviana y con diseño Liquid Glass.**
 
-MacUtils muestra en la barra de menú cuántos watts consume tu Mac y a qué temperatura está la CPU:
+La barra de menú muestra cuántos watts consume tu Mac y a qué temperatura está la CPU:
 
 ```
 12.3W · 41°
 ```
 
-Al hacer clic se abre un panel de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con el detalle de cada componente. Y con **⇧⌘V**, desde cualquier app, elegís qué pegar entre lo último que copiaste.
+Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con cinco pestañas. Todo pasa en ese popup, sin ventanas aparte. Y con **⇧⌘V**, desde cualquier app, elegís qué pegar entre lo último que copiaste.
 
-> Nació para reemplazar a dos apps (Macs Fan Control y WattSec) en una MacBook Air M5, que no tiene ventiladores, usando menos recursos que las dos juntas.
+> Nació para reemplazar a Macs Fan Control y WattSec en una MacBook Air M5 usando menos recursos que las dos juntas, y fue sumando utilidades sin perder eso: con el popup cerrado gasta lo mismo que la primera versión.
 
 ---
 
 ## Índice
 
-- [Qué muestra](#qué-muestra)
+- [Pestañas](#pestañas)
 - [Historial del portapapeles](#historial-del-portapapeles)
 - [Cuánto consume](#cuánto-consume)
+- [Permisos](#permisos)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
-- [Uso](#uso)
+- [Diagnóstico](#diagnóstico)
 - [Cómo funciona](#cómo-funciona)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Desarrollo](#desarrollo)
-- [Hoja de ruta](#hoja-de-ruta)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Licencia](#licencia)
 
 ---
 
-## Qué muestra
+## Pestañas
 
-| Dónde | Qué |
+### 📊 Monitor
+| Sección | Qué muestra |
 |---|---|
-| **Barra de menú** | Consumo total del sistema (W) · temperatura promedio de la CPU (°C) |
-| **Panel: arriba** | Los mismos dos números en grande |
-| **Panel: Componentes** | CPU de rendimiento, CPU de eficiencia, GPU, batería y SSD. Arriba a la derecha, la temperatura; la barra muestra el **uso** (CPU y GPU), la **carga** (batería) o el **espacio ocupado** (SSD); abajo, el porcentaje y la temperatura máxima |
-| **Panel: Energía** | Consumo del sistema y potencia que entra por el cargador |
-| **Ajustes** | Apariencia (oscuro / claro / sistema), portapapeles (prender o apagar, atajo, borrar, pegado automático) y abrir al iniciar sesión |
+| **Arriba** | Consumo total (W) y temperatura promedio de la CPU, cada uno con su **gráfico de los últimos ~5 minutos** |
+| **Componentes** | CPU de rendimiento, CPU de eficiencia, GPU, batería y SSD. La temperatura arriba a la derecha (con color según el calor) y una barra con el **uso** (CPU y GPU), la **carga** (batería) o el **espacio ocupado** (SSD) |
+| **Memoria y red** | RAM usada (como el Monitor de Actividad), swap y presión de memoria; uso total de CPU con gráfico; velocidad de bajada y subida |
+| **Batería** | Cargador, tiempo restante, **salud** (la misma "Capacidad máxima" que muestra macOS, más los mAh reales) y ciclos |
 
-La temperatura y el ícono de cada componente cambian de color según el calor: turquesa (< 45°), dorado (< 70°), naranja (< 85°) y rojo.
+Colores de temperatura: turquesa (< 45°), dorado (< 70°), naranja (< 85°) y rojo.
+
+### 🧩 Apps
+Las apps abiertas ordenadas por **uso de CPU**, con su **memoria**. Cada app suma sus procesos auxiliares: "Google Chrome Helper" cuenta para Chrome. Se puede cerrar una app (como `⌘Q`: si hay cambios sin guardar, la app pregunta) o **todas** (menos Finder), con confirmación.
+
+> Se ordena por CPU y no por energía porque macOS no da la energía real de cada proceso a apps comunes: ese dato viene en 0.
+
+### 🔊 Sonido
+**Volumen y silencio por app.** Para cada app que usa audio (con un indicador si está sonando), hay un control deslizante y un botón para silenciarla. El volumen elegido se mantiene si la app se cierra y vuelve a abrir, hasta que salgas de MacUtils, y se adapta solo si cambiás de salida (por ejemplo, al conectar auriculares).
+
+### 🧹 Limpieza
+Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y confirmás. **Nunca borra sin confirmar** y solo analiza cuando lo pedís.
+
+| Categoría | Qué incluye | Al borrar | Tildada por defecto |
+|---|---|---|---|
+| Cachés de apps | `~/Library/Caches` (menos las de Apple) | se borran: se regeneran solas | ✅ |
+| Registros | `~/Library/Logs` | se borran | ✅ |
+| Xcode | DerivedData, iOS DeviceSupport, cachés del simulador | se borran: se regeneran | ✅ |
+| Instaladores | `.dmg` y `.pkg` en Descargas | **van a la Papelera** | ✅ |
+| Dependencias de proyectos | `node_modules`, `.next`, `.vscode-test` en Escritorio, Documentos, Developer y Projects | se borran: se recuperan con `npm install` | ❌ |
+
+### ⚙️ Ajustes
+Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático) y abrir al iniciar sesión.
 
 ## Historial del portapapeles
 
-Apretá **⇧⌘V** en cualquier app y aparece un panel de vidrio con los últimos 50 textos o imágenes que copiaste, el más reciente primero.
+Apretá **⇧⌘V** en cualquier app y aparece un panel de vidrio con los últimos **50** textos, imágenes o archivos que copiaste, más los que fijaste.
 
 | Tecla | Acción |
 |---|---|
-| Escribir | Busca en el historial |
+| Escribir | Buscar (en textos y nombres de archivo) |
 | `↑` `↓` | Elegir |
-| `↩` | Pegar el elegido |
+| `↩` | Pegar tal cual se copió (con formato) |
+| `⇧↩` | Pegar como **texto plano** |
 | `⌘1` … `⌘9` | Pegar directo ese número |
+| `⌘P` | **Fijar** o soltar (queda arriba de todo y no se pierde al reiniciar) |
+| `⌘⌫` | Borrar del historial |
 | `esc` o clic afuera | Cerrar |
 
-- **Pegado automático:** si le das a MacUtils el permiso de **Accesibilidad** (Ajustes → Portapapeles → *Activar pegado automático*), pega solo en la app donde estabas. Sin el permiso, el ítem queda copiado y lo pegás vos con `⌘V`.
-- **Privacidad:** el historial vive **solo en memoria**. Nunca se escribe al disco y se borra al salir. Lo que los gestores de contraseñas marcan como sensible (`org.nspasteboard.ConcealedType`, el estándar que usan 1Password, Bitwarden y el llavero) **no se guarda**.
-- **Atajo:** se puede cambiar a `⌃⌘V` o `⌥⌘V` en Ajustes. Ojo: `⇧⌘V` reemplaza a "Pegar y mantener estilo" en las apps que lo usan.
-- Se guarda texto plano: si copiás texto con formato, se pega sin formato.
+- **Archivos:** si copiás archivos en el Finder, se guardan con su ícono y se pegan como archivos.
+- **Pegado automático:** con el permiso de **Accesibilidad** pega solo en la app donde estabas. Sin el permiso, el ítem queda copiado y lo pegás vos con `⌘V`.
+- **Privacidad:** el historial reciente vive **solo en memoria** y se borra al salir. Lo que los gestores de contraseñas marcan como sensible (`org.nspasteboard.ConcealedType`, el estándar de 1Password, Bitwarden y el llavero) **no se guarda**. Lo único que se escribe al disco son los ítems que **fijás vos**, y solo texto y archivos: las imágenes no se pueden fijar.
+- **Atajo:** se puede cambiar a `⌃⌘V` o `⌥⌘V` en Ajustes. `⇧⌘V` reemplaza a "Pegar y mantener estilo" en las apps que lo usan.
 
 ## Cuánto consume
 
-Medido en una MacBook Air M5 con macOS 27, comparado con las dos apps que reemplaza:
+Medido en una MacBook Air M5 con macOS 27 y el **popup cerrado** (que es como está casi todo el tiempo):
 
-| | Macs Fan Control + WattSec | **MacUtils** |
+| | Macs Fan Control + WattSec | **MacUtils 0.3** |
 |---|---|---|
 | Memoria | 68 MB | **16 MB** |
-| CPU | 0.8 % | **0.0 %** |
-| Impacto energético (Monitor de Actividad) | 1.0 | **0.0** |
-| Tamaño de la app | 54 MB | **436 KB** |
-| Despertares por minuto (panel cerrado) | — | **12** (uno por lectura) |
-| Tiempo de CPU por minuto (panel cerrado) | — | **~0.08 s** |
+| Impacto energético (Monitor de Actividad) | 1.0 | **0.1** |
+| Tiempo de CPU por minuto | — | **~0.09 s** |
+| Despertares por minuto | — | **~23** (sensores + portapapeles, agrupados por macOS) |
+| Tamaño de la app | 54 MB | **1.4 MB** |
 
-Con el historial del portapapeles prendido, el tiempo de CPU y el impacto energético no cambian, pero los despertares suben a **~68 por minuto**: macOS no avisa cuando copiás algo, así que hay que preguntar cada 1 s (comparar un número, `changeCount`). Si no lo usás, apagalo en Ajustes y vuelve a 12.
+La regla general: **cada cosa se lee solo cuando se está mirando.**
 
-Así lo logra:
+| Qué | Cuándo se lee |
+|---|---|
+| Consumo y temperatura de CPU (barra) | cada 5 s; 8 claves del SMC, ~1.2 ms |
+| Historial de los gráficos | con esas mismas lecturas: no suma ninguna |
+| Todos los sensores, RAM, red y batería | solo con la pestaña **Monitor** abierta, cada 3 s |
+| CPU y memoria por app | solo con la pestaña **Apps** abierta, cada 3 s (~1 ms) |
+| Apps con audio | solo con la pestaña **Sonido** abierta, o por eventos si cambiaste algún volumen |
+| Volumen por app | silenciar no procesa audio; bajar el volumen procesa solo el audio de esa app y solo mientras esté entre 1 % y 99 % |
+| Limpieza | solo al tocar **Analizar**, fuera del hilo principal |
+| Portapapeles | compara un número (`changeCount`) cada 1 s; lee el contenido solo si cambió |
+| Salud de la batería según macOS | una vez al abrir la app (~60 ms, en segundo plano) |
+| Todo lo anterior | en pausa con la pantalla apagada o bloqueada |
 
-- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + temperatura de CPU). Con el panel abierto mide todo, incluido el uso de cada componente, cada 3 s.
-- **Se frena sola.** Con la pantalla apagada o bloqueada no mide nada ni revisa el portapapeles.
-- **Despertares agrupados.** El temporizador tiene un margen del 20 %, así macOS puede juntar este despertar con los de otras apps y dejar el procesador dormido más tiempo.
-- **Redibuja solo si algo cambió.** El texto de la barra se actualiza únicamente cuando cambia el número, y el panel no se redibuja mientras está cerrado.
-- **Pocas consultas al chip.** Cada clave del SMC tarda ~150 µs en responder. Al arrancar recorre una vez las ~2400 y se queda con unas 50 útiles. Con el panel cerrado lee solo 8: consumo y uno de cada tres sensores de CPU, que están a menos de 1° entre sí, así que el promedio no cambia.
-- **Nativa.** Swift + SwiftUI, sin frameworks de terceros ni procesos auxiliares. El atajo global usa `RegisterEventHotKey`, que no necesita escuchar todo el teclado ni pedir permisos.
+Además, los temporizadores tienen margen (`tolerance`) para que macOS los agrupe con otros despertares, y la barra se redibuja solo si cambió el texto.
+
+## Permisos
+
+Todos son opcionales: si no das alguno, solo esa función queda limitada.
+
+| Permiso | Para qué | Si no lo das |
+|---|---|---|
+| **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial | El ítem queda copiado y pegás con `⌘V` |
+| **Grabación de audio del sistema** | Bajar o silenciar el audio de cada app. macOS llama así a interceptar audio; **no se graba ni se guarda nada** | La pestaña Sonido no puede cambiar volúmenes |
+| **Escritorio, Documentos y Descargas** | Que la limpieza busque instaladores y dependencias de proyectos | Esas categorías no aparecen |
+
+Leer los sensores **no** necesita permisos ni administrador, y MacUtils **nunca escribe** en el SMC.
 
 ## Requisitos
 
 - Mac con **Apple Silicon** (M1 o posterior).
-- **macOS 26 (Tahoe) o posterior**, necesario para Liquid Glass.
+- **macOS 26 (Tahoe) o posterior**, por Liquid Glass.
 - Para compilar: Xcode 26+ o las Command Line Tools con Swift 6.2+.
 
 ## Instalación
-
-Por ahora se instala compilándola (son unos segundos):
 
 ```bash
 git clone https://github.com/GonzaloRojas14/MacUtils.git
@@ -100,93 +140,69 @@ cd MacUtils
 ./scripts/build-app.sh --install
 ```
 
-Esto compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre. Vas a ver los números en la barra de menú.
+Compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre.
 
-> La app está firmada "ad hoc" (sin cuenta de desarrollador de Apple). Como la compilás vos en tu Mac, macOS la abre sin problemas.
+> La app está firmada "ad hoc" (sin cuenta de desarrollador de Apple). Como la compilás vos, macOS la abre sin problemas. La contra: cada compilación tiene otra firma, así que **después de reinstalar hay que volver a dar los permisos**. El script borra los viejos para que macOS los pida de nuevo.
 
-Para desinstalarla: salí desde el panel (botón **Salir**) y borrá `/Applications/MacUtils.app`.
+Para desinstalar: **Salir** desde el popup y borrar `/Applications/MacUtils.app`.
 
-## Uso
-
-- **Clic** en los números de la barra → abre el panel.
-- **Ajustes** (abajo a la izquierda) → apariencia y abrir al iniciar sesión.
-- **Salir** (abajo a la derecha, o `⌘Q` con el panel abierto).
-
-### Diagnóstico desde la terminal
+## Diagnóstico
 
 ```bash
 /Applications/MacUtils.app/Contents/MacOS/MacUtils --dump
 ```
 
-Imprime los sensores que encontró en tu Mac, una lectura completa y el uso de cada componente, y sale. Sirve para ver si tu chip expone los mismos sensores:
+Imprime los sensores que encontró, una lectura completa, RAM, batería, red y las apps que más CPU usan, y sale:
 
 ```
 CPU · rendimiento: 42° (máx 44°) · 14 sensores: Tp00 Tp04 Tp0C …
-CPU · eficiencia: 38° (máx 38°) · 4 sensores: Te04 Te08 Te0C Te0R
 GPU: 38° (máx 38°) · 23 sensores: Tg04 Tg0C …
-Batería: 28° (máx 28°) · 3 sensores: TB0T TB1T TB2T
-SSD: 33° (máx 33°) · 2 sensores: TH0T TH0x
 Consumo: 12.3W · cargador: 0.0W
-Barra de menú: 12.3W · 41°
-Uso: CPU · rendimiento 6 % uso · CPU · eficiencia 17 % uso · GPU 43 % uso · Batería 65 % carga · SSD 47 % ocupado
+RAM: 11,03 GB de 16 GB · swap 881,9 MB · presión normal
+Batería: 53 % · salud 98 % (4387/4629 mAh) · 60/1000 ciclos · restante 3 h 4 min
+Red: ↓ 0 KB/s ↑ 0 KB/s
+Apps (1 ms): Code 20 % 3,06 GB · Google Chrome 9 % 2,38 GB · …
 ```
 
 ## Cómo funciona
 
 ```
- AppleSMC (driver del kernel)
-        │  IOKit, solo lectura
-        ▼
- CSMC  ─ smc.c ─────────────── habla con el chip (C, ~130 líneas)
-        │
-        ▼
- SensorReader ──────────────── descubre sensores por prefijo y los lee
-        │
-        ▼
- SystemMonitor ─────────────── Timer adaptable (5 s / 3 s / pausa)
-        │  @Observable
-        ▼
- MenuBarExtra ─ texto de la barra + PanelView (SwiftUI, Liquid Glass)
+ AppleSMC ──► CSMC (C) ──► SensorReader ─┐
+ host_statistics, IOKit, getifaddrs ──► UsageReader ─┤
+ proc_pid_rusage ──► AppActivityReader ──────────────┼──► SystemMonitor (Timer: 5 s / 3 s / pausa)
+                                                     │        │ @Observable
+ Core Audio process taps ──► AudioMixer ─────────────┤        ▼
+ NSPasteboard (changeCount) ──► ClipboardHistory ────┤   MenuBarExtra: barra + popup con pestañas
+ FileManager ──► DiskCleaner (a pedido) ─────────────┘   NSPanel flotante: historial (⇧⌘V)
 ```
 
-- **[docs/SENSORES.md](docs/SENSORES.md)**: qué es el SMC, cómo se leen las claves y qué significa cada prefijo (`Tp`, `Te`, `Tg`, `TB`, `TH`, `PSTR`, `PDTR`).
-- **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**: las decisiones de diseño y por qué el código es tan corto.
+- **[docs/SENSORES.md](docs/SENSORES.md)**: el SMC, sus claves y prefijos, y de dónde sale cada dato (uso, RAM, red, batería).
+- **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**: las decisiones de diseño y por qué gasta tan poco.
 
 ## Estructura del proyecto
 
 ```
 MacUtils/
-├── Package.swift                  Swift Package: CSMC (C) + MacUtils (app) + tests
+├── Package.swift                      Swift Package: CSMC (C) + MacUtils (app) + tests
 ├── Sources/
-│   ├── CSMC/                      Acceso al SMC en C (layout exacto de 80 bytes)
-│   │   ├── include/smc.h
-│   │   └── smc.c
+│   ├── CSMC/                          Acceso al SMC en C (layout exacto de 80 bytes)
 │   └── MacUtils/
-│       ├── App/
-│       │   ├── MacUtilsApp.swift  Punto de entrada: MenuBarExtra y --dump
-│       │   └── AppSettings.swift  Apariencia e inicio de sesión
-│       ├── Clipboard/
-│       │   ├── ClipboardHistory.swift Historial en memoria e ignorado de contraseñas
-│       │   ├── ClipboardPicker.swift  Panel flotante, teclado y pegado (⌘V)
-│       │   ├── ClipboardView.swift    Vista del panel
-│       │   └── GlobalHotKey.swift     Atajo global (⇧⌘V / ⌃⌘V / ⌥⌘V)
+│       ├── App/                       Punto de entrada (MenuBarExtra, --dump) y ajustes
 │       ├── Core/
-│       │   ├── FourCC.swift       "PSTR" ⇄ UInt32
-│       │   ├── SensorCatalog.swift Grupos de sensores y clasificación por prefijo
-│       │   ├── SensorReader.swift Descubrimiento y lectura de sensores
-│       │   ├── UsageReader.swift  Uso de CPU/GPU, carga de batería y espacio en SSD
-│       │   ├── Readings.swift     Modelo de datos y formato de texto
-│       │   ├── ScreenLock.swift   Aviso de pantalla bloqueada (pausa todo)
-│       │   └── SystemMonitor.swift Timer adaptable y pausa con pantalla bloqueada
-│       └── UI/
-│           ├── Theme.swift        Paleta (black glass + dorado / claro)
-│           ├── Components.swift   Tarjetas de vidrio, filas y barras de calor
-│           ├── PanelView.swift    El panel
-│           └── SettingsView.swift Ajustes
-├── Tests/MacUtilsTests/           Tests de sensores, uso, formato e historial
-├── Resources/Info.plist           App de barra de menú (LSUIElement), sin ícono en el Dock
-├── scripts/build-app.sh           Compila y arma la .app (--install la instala)
-└── docs/                          Documentación técnica
+│       │   ├── SensorCatalog/Reader   Sensores del SMC por prefijo
+│       │   ├── UsageReader.swift      Uso por componente, RAM, batería, red
+│       │   ├── AppActivityReader.swift CPU y memoria por app
+│       │   ├── Readings.swift         Modelos, historial y formatos
+│       │   ├── SystemMonitor.swift    Qué leer y cuándo, según la pestaña visible
+│       │   └── ScreenLock.swift       Pausa con la pantalla bloqueada
+│       ├── Audio/AudioMixer.swift     Volumen y silencio por app (process taps)
+│       ├── Cleaner/DiskCleaner.swift  Análisis y borrado
+│       ├── Clipboard/                 Historial, panel flotante y atajo global
+│       └── UI/                        Popup, pestañas y componentes de vidrio
+├── Tests/MacUtilsTests/               18 tests: sensores, formatos, historial, portapapeles, limpieza, audio
+├── Resources/Info.plist               App de barra de menú (sin ícono en el Dock)
+├── scripts/build-app.sh               Compila y arma la .app (--install la instala)
+└── docs/                              Documentación técnica
 ```
 
 ## Desarrollo
@@ -194,47 +210,37 @@ MacUtils/
 ```bash
 swift build                        # compila (debug)
 swift test                         # corre los tests
-swift run MacUtils --dump          # prueba la lectura de sensores
+swift run MacUtils --dump          # prueba la lectura de datos
 ./scripts/build-app.sh --install   # arma, instala y abre la app
 ```
 
-El proyecto es un Swift Package. Se puede abrir en Xcode con `open Package.swift`.
-
-**Convenciones:**
-- Código en inglés y comentarios y documentación en español.
-- Lo mínimo indispensable: sin dependencias externas y sin capas que no hagan falta.
-- Cada funcionalidad nueva va en su propio commit y con sus tests si tiene lógica.
-
-## Hoja de ruta
-
-- [x] **Parte 1:** consumo y temperaturas en la barra de menú, panel Liquid Glass, modo claro y oscuro, inicio de sesión
-- [ ] **Parte 2:** RAM y apps que más consumen, batería (salud, ciclos, tiempo restante) y red (subida y bajada)
-- [x] **Parte 3:** historial del portapapeles (50 ítems, `⇧⌘V`, búsqueda, ignora contraseñas)
-- [ ] **Parte 4:** limpieza de disco (analiza cachés, `node_modules`, `.dmg` viejos, etc. y borra solo lo que confirmes)
-- [ ] **Parte 5:** cerrar apps pesadas desde el panel
+**Convenciones:** código en inglés y comentarios y documentación en español; sin dependencias externas ni capas que no hagan falta; cada funcionalidad en su propio commit, con tests si tiene lógica; y **nada se lee si no se está mirando**.
 
 ## Preguntas frecuentes
 
-**¿Necesita permisos de administrador?**
-No. Leer el SMC no requiere permisos especiales. MacUtils **nunca escribe** en el SMC.
+**¿Por qué la salud de la batería dice 98 % y los mAh dan 95 %?**
+macOS calcula su "Capacidad máxima" con una fórmula propia que no publica. MacUtils muestra ese mismo número (lo lee de `system_profiler`, una vez al abrir) y al lado los mAh reales: lo que carga hoy sobre lo que cargaba de fábrica.
 
-**Después de reinstalar, el pegado automático dejó de andar.**
-Pasa porque la app está firmada "ad hoc": cada compilación tiene otra firma y macOS ya no la reconoce. `build-app.sh --install` borra el permiso viejo; volvé a activarlo en Ajustes → Portapapeles.
+**Bajé el volumen de una app y gasta un poco más de batería.**
+Para bajar el volumen, MacUtils tiene que procesar el audio de esa app mientras siga entre 1 % y 99 %. Silenciar (o volver al 100 %) no procesa nada.
+
+**¿El volumen por app funciona con cualquier salida?**
+Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de audio de muchos canales, el audio de la app sale solo por los primeros dos.
+
+**Después de reinstalar, el pegado automático o el volumen dejaron de andar.**
+Es la firma "ad hoc": cada compilación es otra firma para macOS. Volvé a dar el permiso (Ajustes del sistema → Privacidad y seguridad).
 
 **¿Por qué no controla ventiladores?**
-Porque se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador, que es justamente lo que hace pesada a otras apps.
+Se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador.
 
 **¿Funciona en Macs con Intel?**
-No. Las claves y los formatos de los sensores son distintos en Intel.
-
-**¿Por qué el promedio y el máximo a veces son iguales?**
-Porque los sensores de un mismo grupo suelen estar a menos de 1° entre sí y se muestran redondeados.
+No. Las claves y los formatos de los sensores son distintos.
 
 **¿Cómo sabe qué núcleos son de rendimiento y cuáles de eficiencia?**
-macOS numera primero los de eficiencia. La cantidad la da `sysctl hw.perflevel1.logicalcpu` (en un M5: 6 de eficiencia, del 0 al 5, y 4 Super, del 6 al 9). Se verificó cargando procesos de baja prioridad, que macOS manda solo a los núcleos de eficiencia.
+macOS numera primero los de eficiencia, y la cantidad la da `sysctl hw.perflevel1.logicalcpu` (en un M5: del 0 al 5 eficiencia y del 6 al 9 Super). Se verificó cargando procesos de baja prioridad, que macOS manda solo a los núcleos de eficiencia.
 
 **¿Por qué no está en la App Store?**
-Las apps de la App Store corren en un entorno aislado (sandbox) que no permite leer el SMC.
+Las apps de la App Store corren en un entorno aislado (sandbox) que no permite leer el SMC ni interceptar audio de otras apps.
 
 ## Licencia
 

@@ -91,3 +91,15 @@ Si algún grupo aparece con `0 sensores`, ese chip usa otro prefijo para ese gru
 | `PHPC` | Potencia de los núcleos de rendimiento |
 | `TB0T`…`TB2T` | Ya usadas: celdas de la batería |
 | `Ts…` | Sensores de la placa y la carcasa |
+
+## RAM, red, batería y apps (tampoco vienen del SMC)
+
+| Dato | De dónde sale |
+|---|---|
+| RAM usada | `host_statistics64(HOST_VM_INFO64)`: (páginas internas − purgables + fijas + comprimidas) × tamaño de página, igual que "Memoria usada" del Monitor de Actividad |
+| Swap y presión | `sysctl vm.swapusage` y `kern.memorystatus_vm_pressure_level` (1 normal, 2 alta, 4 crítica) |
+| Red | `getifaddrs`: bytes de cada interfaz activa (sin loopback) entre dos lecturas. Los contadores son de 32 bits; la resta con `&-` tolera que den la vuelta |
+| Batería | `AppleSmartBattery`: `CurrentCapacity` (%), `CycleCount`, `DesignCycleCount9C`, `TimeRemaining` (65535 = calculando) y, dentro de `BatteryData`, `NominalChargeCapacity` y `DesignCapacity` (mAh) |
+| Salud de la batería | La "Capacidad máxima" de macOS sale de `system_profiler -json SPPowerDataType` (`sppower_battery_health_maximum_capacity`). Si no está, se usa `NominalChargeCapacity / DesignCapacity` (en un M5 con 60 ciclos: 95 % contra el 98 % de macOS) |
+| CPU y memoria por app | `proc_pid_rusage(RUSAGE_INFO_V2)`: `ri_user_time + ri_system_time` (ticks de mach) y `ri_phys_footprint`, agrupados por el `.app` que contiene a cada proceso |
+

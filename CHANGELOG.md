@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01
+
+Todo dentro del popup, organizado en pestañas de vidrio (Monitor, Apps, Sonido, Limpieza y Ajustes). Con el popup cerrado gasta lo mismo que antes.
+
+- **Monitor completo:** RAM (como el Monitor de Actividad), swap y presión; red; uso total de CPU; batería con tiempo restante, salud y ciclos; gráficos de los últimos ~5 minutos de consumo, temperatura y CPU, sin lecturas extra.
+- **Salud de la batería** igual a la "Capacidad máxima" de macOS, con los mAh reales al lado.
+- **Apps:** CPU y memoria por app (sumando sus procesos auxiliares), y cerrar una o todas.
+- **Sonido:** volumen y silencio por app con process taps de Core Audio.
+- **Limpieza:** cachés, registros, Xcode, instaladores y dependencias de proyectos; analiza a pedido y borra solo lo que confirmes.
+- **Portapapeles:** archivos, fijados (⌘P, se guardan en disco), pegar sin formato (⇧↩) y borrar ítems (⌘⌫).
+
 ## 0.2.0 — 2026-12-01
 
 - Historial del portapapeles: los últimos 50 textos o imágenes con **⇧⌘V** (o ⌃⌘V / ⌥⌘V), búsqueda, ↑↓ + ↩, ⌘1–9 y pegado automático opcional (permiso de Accesibilidad).

@@ -66,6 +66,29 @@ struct ReadingsTests {
         #expect(Format.percent(nil) == "—")
     }
 
+    @Test func historyKeepsLastSixty() {
+        var history = History()
+        for i in 0..<(History.capacity + 5) {
+            var readings = Readings()
+            readings.systemWatts = Double(i)
+            readings.cpuTotal = i.isMultiple(of: 2) ? 0.5 : nil // sin dato = no se agrega
+            history.append(readings)
+        }
+        #expect(history.watts.count == History.capacity)
+        #expect(history.watts.first == 5)
+        #expect(history.temperature.isEmpty)
+        #expect(history.cpu.count == 33)
+    }
+
+    @Test func batteryHealthAndFormats() {
+        let battery = BatteryStats(percent: 54, capacity: 4404, designCapacity: 4629, cycles: 60,
+                                   designCycles: 1000, charging: false, pluggedIn: false, minutesRemaining: 417)
+        #expect(Format.percent(battery.health) == "95 %")
+        #expect(Format.duration(minutes: 417) == "6 h 57 min")
+        #expect(Format.duration(minutes: 42) == "42 min")
+        #expect(!Format.rate(0).contains("Zero"))
+    }
+
     @Test func charging() {
         var readings = Readings()
         #expect(!readings.isCharging)

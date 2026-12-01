@@ -29,8 +29,13 @@ struct Readings: Equatable, Sendable {
     /// Temperatura por grupo. En modo liviano (panel cerrado) solo se llenan
     /// los grupos de CPU, que son los que se muestran en la barra.
     var groups: [SensorGroup: GroupStats] = [:]
-    /// Uso de cada componente (0…1). Solo se llena con el panel abierto.
+    /// Uso de cada componente (0…1). Solo se llena con la pestaña Monitor.
     var usage: [SensorGroup: Double] = [:]
+    /// Uso total de CPU (0…1).
+    var cpuTotal: Double?
+    var memory: MemoryStats?
+    var battery: BatteryStats?
+    var network: NetworkRates?
 
     var isCharging: Bool { (chargerWatts ?? 0) > 0.5 }
 
@@ -48,8 +53,85 @@ struct Readings: Equatable, Sendable {
     }
 }
 
+struct MemoryStats: Equatable, Sendable {
+    var used: UInt64
+    var total: UInt64
+    var swapUsed: UInt64
+    /// 1 = normal, 2 = advertencia, 4 = crítica (como el Monitor de Actividad).
+    var pressure: Int
+
+    var fraction: Double { total > 0 ? Double(used) / Double(total) : 0 }
+
+    var pressureTitle: String {
+        switch pressure {
+        case 4: "crítica"
+        case 2: "alta"
+        default: "normal"
+        }
+    }
+}
+
+struct BatteryStats: Equatable, Sendable {
+    var percent: Int
+    /// Capacidad actual y de fábrica, en mAh.
+    var capacity: Int
+    var designCapacity: Int
+    var cycles: Int
+    var designCycles: Int
+    var charging: Bool
+    var pluggedIn: Bool
+    var minutesRemaining: Int?
+
+    /// Capacidad actual respecto de la de fábrica. macOS muestra un número
+    /// parecido ("Capacidad máxima") pero con una fórmula propia no pública.
+    var health: Double? { designCapacity > 0 ? Double(capacity) / Double(designCapacity) : nil }
+}
+
+struct NetworkRates: Equatable, Sendable {
+    /// Bytes por segundo.
+    var download: Double
+    var upload: Double
+}
+
+/// Últimos 60 valores de consumo, temperatura y uso de CPU, para los gráficos.
+/// Con el popup cerrado se suma uno cada 5 s (≈ 5 minutos de historia).
+struct History: Equatable, Sendable {
+    static let capacity = 60
+    private(set) var watts: [Double] = []
+    private(set) var temperature: [Double] = []
+    private(set) var cpu: [Double] = []
+
+    mutating func append(_ readings: Readings) {
+        Self.push(&watts, readings.systemWatts)
+        Self.push(&temperature, readings.cpuAverage)
+        Self.push(&cpu, readings.cpuTotal)
+    }
+
+    private static func push(_ values: inout [Double], _ value: Double?) {
+        guard let value else { return }
+        values.append(value)
+        if values.count > capacity { values.removeFirst(values.count - capacity) }
+    }
+}
+
 /// Formatos de texto compartidos por la barra y el panel.
 enum Format {
+    static func bytes(_ value: UInt64, style: ByteCountFormatter.CountStyle = .memory) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = style
+        formatter.allowsNonnumericFormatting = false // "0 KB", no "Zero KB"
+        return formatter.string(fromByteCount: Int64(clamping: value))
+    }
+
+    static func rate(_ bytesPerSecond: Double?) -> String {
+        guard let bytesPerSecond else { return "—" }
+        return bytes(UInt64(max(0, bytesPerSecond)), style: .decimal) + "/s"
+    }
+
+    static func duration(minutes: Int) -> String {
+        minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+    }
+
     static func watts(_ value: Double?) -> String {
         guard let value else { return "—" }
         return value < 100

@@ -18,6 +18,8 @@ import Observation
 final class SystemMonitor {
     private(set) var readings = Readings()
     private(set) var menuBarText = "—"
+    /// Historial para los gráficos. Se publica solo con el popup abierto.
+    private(set) var history = History()
 
     /// Pestaña que se está mirando, o nil con el popup cerrado.
     var visibleTab: PanelTab? {
@@ -30,6 +32,7 @@ final class SystemMonitor {
     @ObservationIgnored private let usageReader = UsageReader()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var paused = false
+    @ObservationIgnored private var historyBuffer = History()
 
     init() {
         ScreenLock.observe { [weak self] locked in
@@ -59,12 +62,14 @@ final class SystemMonitor {
         let onMonitor = visibleTab == .monitor
         var new = reader.sample(full: onMonitor)
         if onMonitor {
-            new.usage = usageReader.sample()
+            usageReader.sample(into: &new)
         } else {
-            usageReader.recordCPUTicks() // así al abrir el panel el uso de CPU ya tiene base
+            new.cpuTotal = usageReader.cpuTotal() // una llamada: alimenta el historial
         }
+        historyBuffer.append(new)
         let text = Format.menuBar(new)
         if text != menuBarText { menuBarText = text }
+        if panelVisible { history = historyBuffer }
         if onMonitor, new != readings { readings = new }
     }
 }

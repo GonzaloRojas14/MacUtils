@@ -12,10 +12,19 @@ struct MacUtilsApp: App {
         if CommandLine.arguments.contains("--dump") {
             print((try? SensorReader())?.dump() ?? "No se pudo abrir el SMC.")
             let usageReader = UsageReader()
-            _ = usageReader.sample() // la CPU necesita dos lecturas para medir
+            var r = Readings()
+            usageReader.sample(into: &r) // CPU y red necesitan dos lecturas para medir
             Thread.sleep(forTimeInterval: 1)
-            let usage = usageReader.sample()
-            print("Uso: " + SensorGroup.allCases.map { "\($0.title) \(Format.percent(usage[$0])) \($0.usageLabel)" }.joined(separator: " · "))
+            usageReader.sample(into: &r)
+            print("Uso: " + SensorGroup.allCases.map { "\($0.title) \(Format.percent(r.usage[$0])) \($0.usageLabel)" }.joined(separator: " · "))
+            print("CPU total: \(Format.percent(r.cpuTotal))")
+            if let m = r.memory {
+                print("RAM: \(Format.bytes(m.used)) de \(Format.bytes(m.total)) · swap \(Format.bytes(m.swapUsed)) · presión \(m.pressureTitle)")
+            }
+            if let b = r.battery {
+                print("Batería: \(b.percent) % · salud \(Format.percent(b.health)) (\(b.capacity)/\(b.designCapacity) mAh) · \(b.cycles)/\(b.designCycles) ciclos · restante \(b.minutesRemaining.map { Format.duration(minutes: $0) } ?? "—")")
+            }
+            print("Red: ↓ \(Format.rate(r.network?.download)) ↑ \(Format.rate(r.network?.upload))")
             exit(0)
         }
         _monitor = State(initialValue: SystemMonitor())

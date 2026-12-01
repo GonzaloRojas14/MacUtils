@@ -20,12 +20,14 @@ struct GlassCard<Content: View>: View {
     }
 }
 
-/// Mosaico grande de arriba: un número protagonista y su descripción.
+/// Mosaico grande de arriba: un número protagonista, su gráfico de los
+/// últimos minutos y su descripción.
 struct HeroTile: View {
     let symbol: String
     let value: String
     let caption: String
     let tint: Color
+    var history: [Double] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -36,6 +38,8 @@ struct HeroTile: View {
                 .font(.system(size: 30, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+            Sparkline(values: history, tint: tint)
+                .frame(height: 24)
             Text(caption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -116,5 +120,64 @@ struct ValueRow: View {
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
         }
+    }
+}
+
+/// Gráfico mínimo de línea (últimos minutos). Es un `Path` dibujado a mano:
+/// no hace falta Swift Charts para 60 puntos.
+struct Sparkline: View {
+    let values: [Double]
+    let tint: Color
+
+    var body: some View {
+        Canvas { context, size in
+            guard values.count > 1, let low = values.min(), let high = values.max() else { return }
+            let range = max(high - low, 0.0001)
+            let step = size.width / CGFloat(values.count - 1)
+            var line = Path()
+            for (index, value) in values.enumerated() {
+                let point = CGPoint(x: CGFloat(index) * step,
+                                    y: size.height * (1 - CGFloat((value - low) / range)) * 0.9 + 1)
+                index == 0 ? line.move(to: point) : line.addLine(to: point)
+            }
+            var area = line
+            area.addLine(to: CGPoint(x: size.width, y: size.height))
+            area.addLine(to: CGPoint(x: 0, y: size.height))
+            area.closeSubpath()
+            context.fill(area, with: .linearGradient(Gradient(colors: [tint.opacity(0.25), .clear]),
+                                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            context.stroke(line, with: .color(tint), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Fila con barra: nombre y valor arriba, barra y detalle abajo.
+struct BarRow: View {
+    let title: String
+    let symbol: String
+    let value: String
+    let fraction: Double
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .frame(width: 18)
+                .foregroundStyle(Theme.gold)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title).font(.callout)
+                    Spacer()
+                    Text(value).font(.callout.weight(.semibold)).monospacedDigit()
+                }
+                UsageBar(fraction: fraction)
+                Text(detail)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

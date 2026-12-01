@@ -18,19 +18,30 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/MacUtils" "$APP/Contents/MacOS/MacUtils"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-# Firma "ad hoc" (sin cuenta de desarrollador). Alcanza para usarla en tu Mac.
-codesign --force --sign - "$APP"
-echo "✓ Lista: $APP"
+# Firma. Si tenés un certificado "Apple Development" (lo crea Xcode al iniciar
+# sesión con tu Apple ID, gratis), se usa ese: macOS reconoce la app por el
+# certificado y recuerda los permisos (Accesibilidad, audio) entre compilaciones.
+# Si no, firma "ad hoc": funciona igual, pero cada compilación es "otra app" para
+# macOS y hay que volver a dar los permisos.
+IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple Development/ { print $2; exit }')
+if [[ -n "$IDENTITY" ]]; then
+    codesign --force --sign "$IDENTITY" "$APP"
+    echo "✓ Lista: $APP (firmada con tu certificado: los permisos se mantienen)"
+else
+    codesign --force --sign - "$APP"
+    echo "✓ Lista: $APP (firma ad hoc: después de instalar hay que volver a dar los permisos)"
+fi
 
 if [[ "${1:-}" == "--install" ]]; then
     echo "→ Instalando en /Applications…"
     pkill -x MacUtils 2>/dev/null || true
     rm -rf /Applications/MacUtils.app
     cp -R "$APP" /Applications/MacUtils.app
-    # La firma ad hoc cambia en cada compilación y macOS deja de reconocer el
-    # permiso de Accesibilidad (pegado automático). Se borra el viejo para que
-    # Ajustes lo vuelva a pedir.
-    tccutil reset Accessibility io.github.gonzalorojas14.MacUtils >/dev/null 2>&1 || true
+    # Con firma ad hoc, el permiso viejo de Accesibilidad queda apuntando a la
+    # compilación anterior y no sirve: se borra para que macOS lo vuelva a pedir.
+    if [[ -z "$IDENTITY" ]]; then
+        tccutil reset Accessibility io.github.gonzalorojas14.MacUtils >/dev/null 2>&1 || true
+    fi
     open /Applications/MacUtils.app
     echo "✓ MacUtils instalada y abierta (mirá la barra de menú)."
 fi

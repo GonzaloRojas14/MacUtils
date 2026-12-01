@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- `build-app.sh` firma con tu certificado "Apple Development" si existe: macOS recuerda los permisos (Accesibilidad, audio) entre compilaciones. Si no hay certificado, sigue la firma ad hoc.
+
 ## 0.3.2 — 2026-12-01
 
 - "Mostrar escritorio" (⌃⌥D) ahora minimiza todas las ventanas y deja el escritorio al frente y activo; con el mismo atajo vuelven, con la misma app al frente. El "Mostrar escritorio" nativo de la 0.3.1 no dejaba usar el escritorio. Usa el permiso de Accesibilidad.

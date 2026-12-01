@@ -149,7 +149,7 @@ cd MacUtils
 
 Compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre.
 
-> La app está firmada "ad hoc" (sin cuenta de desarrollador de Apple). Como la compilás vos, macOS la abre sin problemas. La contra: cada compilación tiene otra firma, así que **después de reinstalar hay que volver a dar los permisos**. El script borra los viejos para que macOS los pida de nuevo.
+> **Firma y permisos.** Si tenés un certificado **"Apple Development"** (Xcode lo crea gratis al iniciar sesión con tu Apple ID en Ajustes → Cuentas), el script firma con él: macOS reconoce la app por el certificado y **recuerda los permisos aunque la recompiles**. Si no tenés uno, firma "ad hoc": funciona igual, pero cada compilación es "otra app" para macOS y hay que volver a dar los permisos (el script borra los viejos para que los pida de nuevo).
 
 Para desinstalar: **Salir** desde el popup y borrar `/Applications/MacUtils.app`.
 
@@ -235,7 +235,7 @@ Para bajar el volumen, MacUtils tiene que procesar el audio de esa app mientras 
 Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de audio de muchos canales, el audio de la app sale solo por los primeros dos.
 
 **Después de reinstalar, el pegado automático o el volumen dejaron de andar.**
-Es la firma "ad hoc": cada compilación es otra firma para macOS. Volvé a dar el permiso (Ajustes del sistema → Privacidad y seguridad).
+Pasa con la firma "ad hoc", porque cada compilación es "otra app" para macOS. Con un certificado "Apple Development" no pasa (ver [Instalación](#instalación)). Si te pasa, volvé a dar el permiso en Ajustes del sistema → Privacidad y seguridad. También vas a tener que darlo una vez más si cambiás de firma ad hoc a certificado, o cuando el certificado se renueve (una vez por año).
 
 **¿Cómo funciona "Mostrar escritorio"?**
 Minimiza al Dock todas las ventanas normales (no paletas ni diálogos) y activa el Finder, así el escritorio queda al frente y se puede usar. Con el mismo atajo vuelven solo las ventanas que se minimizaron, y se reactiva la app que estaba al frente. Necesita el permiso de **Accesibilidad**; sin él, el atajo te lo pide. Se descartaron el "Mostrar escritorio" nativo de macOS (el escritorio no queda activo y las ventanas vuelven al tocar algo) y ocultar las apps (macOS le pasa el foco a otra y la vuelve a mostrar).

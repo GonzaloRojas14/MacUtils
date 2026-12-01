@@ -43,7 +43,7 @@ struct ClipboardView: View {
             }
 
             Text(ClipboardPicker.canAutoPaste
-                 ? "↑↓ elegir · ↩ pegar · ⌘1–9 directo · esc cerrar"
+                 ? "↩ pegar · ⇧↩ sin formato · ⌘P fijar · ⌘⌫ borrar · esc"
                  : "↩ copia · pegá con ⌘V (activá el pegado automático en Ajustes)")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
@@ -68,10 +68,25 @@ private struct ClipRow: View {
                 .font(.caption2.monospaced())
                 .foregroundStyle(.tertiary)
                 .frame(width: 26, alignment: .leading)
-            if let text = item.text {
-                Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
+            if item.pinned {
+                Image(systemName: "pin.fill")
+                    .font(.caption)
+                    .foregroundStyle(Theme.gold)
+            }
+            if item.text != nil {
+                Text(item.title)
                     .font(.callout)
                     .lineLimit(2)
+            } else if !item.files.isEmpty {
+                if let icon = item.image {
+                    Image(nsImage: icon).resizable().frame(width: 28, height: 28)
+                }
+                Text(item.title)
+                    .font(.callout)
+                    .lineLimit(2)
+                if item.files.count > 1 {
+                    Text("\(item.files.count) archivos").font(.caption2).foregroundStyle(.secondary)
+                }
             } else if let image = item.image {
                 Image(nsImage: image)
                     .resizable()

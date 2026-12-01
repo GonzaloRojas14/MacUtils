@@ -25,11 +25,11 @@ struct SettingsView: View {
                         }
                         .pickerStyle(.segmented)
                         HStack {
-                            Text("\(clipboard.history.items.count) guardados · solo en memoria")
+                            Text("\(clipboard.history.recent.count) recientes (en memoria) · \(clipboard.history.pinned.count) fijados")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Button("Borrar") { clipboard.history.clear() }
+                            Button("Borrar recientes") { clipboard.history.clear() }
                                 .buttonStyle(.glass)
                                 .controlSize(.small)
                         }

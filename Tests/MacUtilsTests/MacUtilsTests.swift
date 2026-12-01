@@ -118,6 +118,38 @@ struct ClipboardHistoryTests {
         #expect(history.items.first?.text == "\(ClipboardHistory.limit + 9)")
     }
 
+    @Test func pinsGoFirstSurviveRestartAndDontDuplicate() throws {
+        let defaults = try #require(UserDefaults(suiteName: "macutils-test-\(UUID().uuidString)"))
+        let history = ClipboardHistory(defaults: defaults)
+        history.add(.init(text: "dirección de casa"))
+        history.add(.init(text: "otro"))
+        history.togglePin(try #require(history.recent.first { $0.text == "dirección de casa" }))
+
+        #expect(history.items.map(\.text) == ["dirección de casa", "otro"])
+        #expect(history.items.first?.pinned == true)
+
+        history.add(.init(text: "dirección de casa")) // copiarlo de nuevo no lo duplica
+        #expect(history.items.count == 2)
+
+        history.clear() // borra recientes, no fijados
+        #expect(history.items.map(\.text) == ["dirección de casa"])
+
+        let reopened = ClipboardHistory(defaults: defaults) // "reinicio"
+        #expect(reopened.pinned.map(\.text) == ["dirección de casa"])
+        #expect(reopened.recent.isEmpty)
+    }
+
+    @Test func imagesCannotBePinnedAndFilesHaveTitles() {
+        let history = ClipboardHistory(defaults: UserDefaults(suiteName: "macutils-test-\(UUID().uuidString)")!)
+        history.add(.init(imageData: Data([1, 2, 3])))
+        history.togglePin(history.recent[0])
+        #expect(history.pinned.isEmpty)
+
+        let files = ClipboardHistory.Item(files: [URL(fileURLWithPath: "/tmp/a.pdf"), URL(fileURLWithPath: "/tmp/b.txt")])
+        #expect(files.title == "a.pdf, b.txt")
+        #expect(files.canPin)
+    }
+
     @Test func searchFiltersText() {
         let picker = ClipboardPicker(history: ClipboardHistory())
         picker.history.add(.init(text: "Hola Mundo"))

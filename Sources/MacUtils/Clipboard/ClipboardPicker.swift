@@ -33,7 +33,7 @@ final class ClipboardPicker {
 
     var results: [ClipboardHistory.Item] {
         guard !query.isEmpty else { return history.items }
-        return history.items.filter { $0.text?.localizedCaseInsensitiveContains(query) == true }
+        return history.items.filter { $0.title.localizedCaseInsensitiveContains(query) }
     }
 
     /// Pegar automáticamente necesita el permiso de Accesibilidad. Sin él, el
@@ -68,8 +68,9 @@ final class ClipboardPicker {
         panel?.orderOut(nil)
     }
 
-    func paste(_ item: ClipboardHistory.Item) {
-        history.copy(item)
+    /// - Parameter plainText: pegar solo el texto, sin formato (⇧↩).
+    func paste(_ item: ClipboardHistory.Item, plainText: Bool = false) {
+        history.copy(item, plainText: plainText)
         close()
         guard Self.canAutoPaste else { return }
         // Un instante para que la app de atrás vuelva a recibir el teclado.
@@ -83,19 +84,29 @@ final class ClipboardPicker {
         }
     }
 
-    /// ↑ ↓ eligen, ↩ pega, esc cierra, ⌘1…⌘9 pegan directo.
-    /// Devuelve false para que el resto de las teclas vayan al buscador.
+    /// ↑ ↓ eligen, ↩ pega (⇧↩ sin formato), ⌘P fija, ⌘⌫ borra, esc cierra,
+    /// ⌘1…⌘9 pegan directo. Devuelve false para que el resto de las teclas
+    /// vayan al buscador.
     private func handleKey(_ event: NSEvent) -> Bool {
         let results = self.results
+        let current = results.indices.contains(selection) ? results[selection] : nil
+        let command = event.modifierFlags.contains(.command)
         switch Int(event.keyCode) {
         case kVK_DownArrow:
             selection = min(selection + 1, max(results.count - 1, 0))
         case kVK_UpArrow:
             selection = max(selection - 1, 0)
         case kVK_Return, kVK_ANSI_KeypadEnter:
-            if results.indices.contains(selection) { paste(results[selection]) }
+            if let current { paste(current, plainText: event.modifierFlags.contains(.shift)) }
         case kVK_Escape:
             close()
+        case kVK_ANSI_P where command:
+            if let current { history.togglePin(current) }
+        case kVK_Delete where command:
+            if let current {
+                history.remove(current)
+                selection = min(selection, max(self.results.count - 1, 0))
+            }
         default:
             guard event.modifierFlags.contains(.command),
                   let number = Int(event.charactersIgnoringModifiers ?? ""),

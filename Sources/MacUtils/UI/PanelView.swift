@@ -15,6 +15,7 @@ struct PanelView: View {
                 switch tab {
                 case .monitor: MonitorView(monitor: monitor)
                 case .apps: AppsView(monitor: monitor)
+                case .cleaner: CleanerView()
                 case .settings: SettingsView(settings: settings, clipboard: clipboard)
                 }
             }

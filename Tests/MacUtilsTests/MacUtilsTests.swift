@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import MacUtils
 
@@ -123,5 +124,56 @@ struct ClipboardHistoryTests {
         picker.history.add(.init(text: "chau"))
         picker.query = "mundo"
         #expect(picker.results.map(\.text) == ["Hola Mundo"])
+    }
+}
+
+@Suite("Limpieza de disco")
+struct DiskCleanerTests {
+    /// Arma un "home" falso en una carpeta temporal.
+    private func makeHome() throws -> URL {
+        let home = FileManager.default.temporaryDirectory.appending(path: "macutils-test-\(UUID().uuidString)")
+        let files = [
+            "Library/Caches/com.spotify.client/data.bin",
+            "Library/Caches/com.apple.Safari/data.bin",       // de Apple: no se toca
+            "Library/Logs/app.log",
+            "Downloads/Instalador.dmg",
+            "Downloads/foto.jpg",                               // no es instalador
+            "Desktop/Proyectos/web/node_modules/react/index.js",
+            "Desktop/Proyectos/web/node_modules/a/node_modules/b.js", // anidado: no se cuenta aparte
+            "Desktop/Proyectos/web/src/app.js",
+        ]
+        for file in files {
+            let url = home.appending(path: file)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 10_000).write(to: url)
+        }
+        return home
+    }
+
+    @Test func findsOnlyWhatIsSafe() throws {
+        let home = try makeHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let found = Dictionary(uniqueKeysWithValues: DiskCleaner.scan(home: home).map { ($0.kind, $0) })
+
+        #expect(found[.caches]?.items.map(\.url.lastPathComponent) == ["com.spotify.client"])
+        #expect(found[.logs]?.items.count == 1)
+        #expect(found[.installers]?.items.map(\.url.lastPathComponent) == ["Instalador.dmg"])
+        #expect(found[.devDependencies]?.items.map(\.url.lastPathComponent) == ["node_modules"])
+        #expect(found[.xcode] == nil)
+        #expect((found[.devDependencies]?.bytes ?? 0) >= 20_000) // incluye el anidado
+    }
+
+    @Test func cleansOnlyTheChosenCategories() throws {
+        let home = try makeHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let caches = try #require(DiskCleaner.scan(home: home).first { $0.kind == .caches })
+
+        let freed = DiskCleaner.clean([caches])
+
+        #expect(freed >= 10_000)
+        #expect(!FileManager.default.fileExists(atPath: home.appending(path: "Library/Caches/com.spotify.client").path))
+        #expect(FileManager.default.fileExists(atPath: home.appending(path: "Library/Caches/com.apple.Safari").path))
+        #expect(FileManager.default.fileExists(atPath: home.appending(path: "Library/Logs/app.log").path))
+        #expect(FileManager.default.fileExists(atPath: home.appending(path: "Desktop/Proyectos/web/src/app.js").path))
     }
 }

@@ -1,7 +1,9 @@
 # Changelog
 
-## Sin publicar
+## 0.3.3 — 2026-12-01
 
+- **`.dmg` para instalar sin compilar**, publicado en GitHub Releases, y [guía de instalación y permisos](docs/INSTALACION.md).
+- `scripts/make-dmg.sh` arma el `.dmg` con firma ad hoc (sin datos personales).
 - `build-app.sh` firma con tu certificado "Apple Development" si existe: macOS recuerda los permisos (Accesibilidad, audio) entre compilaciones. Si no hay certificado, sigue la firma ad hoc.
 
 ## 0.3.2 — 2026-12-01

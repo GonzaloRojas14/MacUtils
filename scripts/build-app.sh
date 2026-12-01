@@ -24,6 +24,9 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 # Si no, firma "ad hoc": funciona igual, pero cada compilación es "otra app" para
 # macOS y hay que volver a dar los permisos.
 IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple Development/ { print $2; exit }')
+# Para publicar (make-dmg.sh) se fuerza ad hoc: el certificado de desarrollo
+# solo vale en tu Mac y además lleva tu mail adentro.
+if [[ "${MACUTILS_ADHOC:-0}" == 1 ]]; then IDENTITY=""; fi
 if [[ -n "$IDENTITY" ]]; then
     codesign --force --sign "$IDENTITY" "$APP"
     echo "✓ Lista: $APP (firmada con tu certificado: los permisos se mantienen)"

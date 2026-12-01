@@ -142,13 +142,23 @@ Leer los sensores **no** necesita permisos ni administrador, y MacUtils **nunca 
 
 ## Instalación
 
+### Con el `.dmg` (lo más fácil)
+
+1. Descargá **`MacUtils-x.y.z.dmg`** de [Releases](https://github.com/GonzaloRojas14/MacUtils/releases/latest).
+2. Abrilo y arrastrá **MacUtils** a **Aplicaciones**.
+3. La primera vez, macOS la bloquea porque no tiene la firma paga de Apple: habilitala una vez en **Ajustes del Sistema → Privacidad y seguridad → Abrir igual**.
+
+📖 **[Guía completa de instalación y permisos](docs/INSTALACION.md)**: paso a paso con los nombres de los menús en inglés y en español, cada permiso explicado, cómo actualizar y desinstalar, y problemas comunes.
+
+### Compilándola vos
+
 ```bash
 git clone https://github.com/GonzaloRojas14/MacUtils.git
 cd MacUtils
 ./scripts/build-app.sh --install
 ```
 
-Compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre.
+Compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre. Así no hace falta el paso de "Abrir igual".
 
 > **Firma y permisos.** Si tenés un certificado **"Apple Development"** (Xcode lo crea gratis al iniciar sesión con tu Apple ID en Ajustes → Cuentas), el script firma con él: macOS reconoce la app por el certificado y **recuerda los permisos aunque la recompiles**. Si no tenés uno, firma "ad hoc": funciona igual, pero cada compilación es "otra app" para macOS y hay que volver a dar los permisos (el script borra los viejos para que los pida de nuevo).
 
@@ -220,6 +230,7 @@ swift build                        # compila (debug)
 swift test                         # corre los tests
 swift run MacUtils --dump          # prueba la lectura de datos
 ./scripts/build-app.sh --install   # arma, instala y abre la app
+./scripts/make-dmg.sh              # arma build/MacUtils-<versión>.dmg para publicar (firma ad hoc)
 ```
 
 **Convenciones:** código en inglés y comentarios y documentación en español; sin dependencias externas ni capas que no hagan falta; cada funcionalidad en su propio commit, con tests si tiene lógica; y **nada se lee si no se está mirando**.

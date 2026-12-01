@@ -28,6 +28,15 @@ final class AppSettings {
         }
     }
 
+    /// Historial del portapapeles (prendido por defecto).
+    var clipboardEnabled = UserDefaults.standard.object(forKey: "clipboardEnabled") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(clipboardEnabled, forKey: "clipboardEnabled") }
+    }
+
+    var clipboardShortcut = ClipboardShortcut(rawValue: UserDefaults.standard.string(forKey: "clipboardShortcut") ?? "") ?? .commandShiftV {
+        didSet { UserDefaults.standard.set(clipboardShortcut.rawValue, forKey: "clipboardShortcut") }
+    }
+
     /// Abrir MacUtils al iniciar sesión (lo administra macOS con SMAppService).
     var launchAtLogin = SMAppService.mainApp.status == .enabled {
         didSet {

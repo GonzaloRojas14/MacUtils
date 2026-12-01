@@ -27,6 +27,10 @@ if [[ "${1:-}" == "--install" ]]; then
     pkill -x MacUtils 2>/dev/null || true
     rm -rf /Applications/MacUtils.app
     cp -R "$APP" /Applications/MacUtils.app
+    # La firma ad hoc cambia en cada compilación y macOS deja de reconocer el
+    # permiso de Accesibilidad (pegado automático). Se borra el viejo para que
+    # Ajustes lo vuelva a pedir.
+    tccutil reset Accessibility io.github.gonzalorojas14.MacUtils >/dev/null 2>&1 || true
     open /Applications/MacUtils.app
     echo "✓ MacUtils instalada y abierta (mirá la barra de menú)."
 fi

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
+    let clipboard: ClipboardPicker
+    @State private var canAutoPaste = ClipboardPicker.canAutoPaste
 
     var body: some View {
         VStack(spacing: 12) {
@@ -11,6 +13,43 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+            }
+
+            GlassCard(title: "Portapapeles", symbol: "doc.on.clipboard") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Guardar historial (últimos 50)", isOn: $settings.clipboardEnabled)
+                        .toggleStyle(.switch)
+                    if settings.clipboardEnabled {
+                        Picker("Atajo", selection: $settings.clipboardShortcut) {
+                            ForEach(ClipboardShortcut.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        HStack {
+                            Text("\(clipboard.history.items.count) guardados · solo en memoria")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Borrar") { clipboard.history.clear() }
+                                .buttonStyle(.glass)
+                                .controlSize(.small)
+                        }
+                        if canAutoPaste {
+                            Label("Pegado automático activado", systemImage: "checkmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(Theme.cool)
+                        } else {
+                            Button("Activar pegado automático…") {
+                                ClipboardPicker.requestAutoPaste()
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.small)
+                            Text("macOS pide permiso de Accesibilidad para que MacUtils pueda apretar ⌘V por vos.")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
             }
 
             GlassCard(title: "Sistema", symbol: "gearshape.2") {
@@ -27,5 +66,12 @@ struct SettingsView: View {
                 }
             }
         }
+        .onAppear { canAutoPaste = ClipboardPicker.canAutoPaste }
+        .onChange(of: settings.clipboardEnabled) { applyClipboard() }
+        .onChange(of: settings.clipboardShortcut) { applyClipboard() }
+    }
+
+    private func applyClipboard() {
+        clipboard.configure(enabled: settings.clipboardEnabled, shortcut: settings.clipboardShortcut)
     }
 }

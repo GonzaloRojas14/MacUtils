@@ -75,3 +75,30 @@ struct ReadingsTests {
         #expect(readings.isCharging)
     }
 }
+
+@Suite("Historial del portapapeles")
+@MainActor
+struct ClipboardHistoryTests {
+    @Test func newestFirstWithoutDuplicates() {
+        let history = ClipboardHistory()
+        history.add(.init(text: "uno"))
+        history.add(.init(text: "dos"))
+        history.add(.init(text: "uno"))
+        #expect(history.items.map(\.text) == ["uno", "dos"])
+    }
+
+    @Test func keepsOnlyTheLimit() {
+        let history = ClipboardHistory()
+        for i in 0..<(ClipboardHistory.limit + 10) { history.add(.init(text: "\(i)")) }
+        #expect(history.items.count == ClipboardHistory.limit)
+        #expect(history.items.first?.text == "\(ClipboardHistory.limit + 9)")
+    }
+
+    @Test func searchFiltersText() {
+        let picker = ClipboardPicker(history: ClipboardHistory())
+        picker.history.add(.init(text: "Hola Mundo"))
+        picker.history.add(.init(text: "chau"))
+        picker.query = "mundo"
+        #expect(picker.results.map(\.text) == ["Hola Mundo"])
+    }
+}

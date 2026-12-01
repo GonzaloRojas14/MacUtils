@@ -3,6 +3,7 @@ import SwiftUI
 /// El panel que se abre al hacer clic en la barra de menú.
 struct PanelView: View {
     let monitor: SystemMonitor
+    let clipboard: ClipboardPicker
     @Bindable var settings: AppSettings
     @State private var showingSettings = false
 
@@ -10,7 +11,7 @@ struct PanelView: View {
         VStack(spacing: 12) {
             header
             if showingSettings {
-                SettingsView(settings: settings)
+                SettingsView(settings: settings, clipboard: clipboard)
                     .transition(.blurReplace)
             } else {
                 dashboard

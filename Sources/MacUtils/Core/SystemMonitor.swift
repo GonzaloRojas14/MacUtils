@@ -28,7 +28,11 @@ final class SystemMonitor {
     @ObservationIgnored private var paused = false
 
     init() {
-        observeScreen()
+        ScreenLock.observe { [weak self] locked in
+            guard let self, self.paused != locked else { return }
+            self.paused = locked
+            self.schedule()
+        }
         schedule()
     }
 
@@ -57,27 +61,5 @@ final class SystemMonitor {
         let text = Format.menuBar(new)
         if text != menuBarText { menuBarText = text }
         if panelVisible, new != readings { readings = new }
-    }
-
-    private func observeScreen() {
-        let workspace = NSWorkspace.shared.notificationCenter
-        let distributed = DistributedNotificationCenter.default()
-        let events: [(NotificationCenter, Notification.Name, pause: Bool)] = [
-            (workspace, NSWorkspace.screensDidSleepNotification, true),
-            (workspace, NSWorkspace.screensDidWakeNotification, false),
-            (workspace, NSWorkspace.sessionDidResignActiveNotification, true),
-            (workspace, NSWorkspace.sessionDidBecomeActiveNotification, false),
-            (distributed, Notification.Name("com.apple.screenIsLocked"), true),
-            (distributed, Notification.Name("com.apple.screenIsUnlocked"), false),
-        ]
-        for (center, name, pause) in events {
-            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, self.paused != pause else { return }
-                    self.paused = pause
-                    self.schedule()
-                }
-            }
-        }
     }
 }

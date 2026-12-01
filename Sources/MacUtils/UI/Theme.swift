@@ -16,7 +16,7 @@ enum Theme {
         dark: NSColor(white: 0, alpha: 0.55)
     )
 
-    /// Pista de fondo de las barras de temperatura.
+    /// Pista de fondo de las barras de uso.
     static let track = dynamic(
         light: NSColor(white: 0, alpha: 0.08),
         dark: NSColor(white: 1, alpha: 0.08)
@@ -33,11 +33,6 @@ enum Theme {
         case ..<85: Color(red: 1.0, green: 0.62, blue: 0.25)
         default: hot
         }
-    }
-
-    /// Cuánto llenar la barra: 20 °C = vacía, 105 °C = llena.
-    static func heatFraction(_ celsius: Double) -> Double {
-        min(1, max(0.04, (celsius - 20) / 85))
     }
 
     private static func dynamic(light: NSColor, dark: NSColor) -> Color {

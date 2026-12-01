@@ -55,7 +55,7 @@ struct PanelView: View {
                 }
             }
 
-            GlassCard(title: "Temperaturas", symbol: "thermometer.variable") {
+            GlassCard(title: "Componentes", symbol: "thermometer.variable") {
                 let groups = SensorGroup.allCases.filter { readings.groups[$0] != nil }
                 if groups.isEmpty {
                     Text("Leyendo sensores…")
@@ -64,7 +64,9 @@ struct PanelView: View {
                 } else {
                     VStack(spacing: 12) {
                         ForEach(groups, id: \.self) { group in
-                            TemperatureRow(group: group, stats: readings.groups[group]!)
+                            ComponentRow(group: group,
+                                         stats: readings.groups[group]!,
+                                         usage: readings.usage[group])
                         }
                     }
                 }

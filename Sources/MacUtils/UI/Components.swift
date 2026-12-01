@@ -46,10 +46,13 @@ struct HeroTile: View {
     }
 }
 
-/// Fila de temperatura: ícono, nombre, barra de calor y valor.
-struct TemperatureRow: View {
+/// Fila de un componente: arriba el nombre y la temperatura (coloreada según
+/// el calor); la barra muestra el uso (CPU/GPU), la carga (batería) o el
+/// espacio ocupado (SSD).
+struct ComponentRow: View {
     let group: SensorGroup
     let stats: GroupStats
+    let usage: Double?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -64,33 +67,33 @@ struct TemperatureRow: View {
                     Text(Format.temperature(stats.average))
                         .font(.callout.weight(.semibold))
                         .monospacedDigit()
+                        .foregroundStyle(Theme.heat(stats.average))
                 }
-                HeatBar(celsius: stats.average)
-                if stats.sensorCount > 1 {
-                    Text("máx \(Format.temperature(stats.maximum)) · \(stats.sensorCount) sensores")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
+                UsageBar(fraction: usage ?? 0)
+                Text("\(Format.percent(usage)) \(group.usageLabel) · máx \(Format.temperature(stats.maximum))")
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
             }
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-struct HeatBar: View {
-    let celsius: Double
+struct UsageBar: View {
+    let fraction: Double
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.track)
                 Capsule()
-                    .fill(Theme.heat(celsius).gradient)
-                    .frame(width: proxy.size.width * Theme.heatFraction(celsius))
+                    .fill(Theme.gold.gradient)
+                    .frame(width: proxy.size.width * min(1, max(0, fraction)))
             }
         }
         .frame(height: 5)
-        .animation(.smooth(duration: 0.6), value: celsius)
+        .animation(.smooth(duration: 0.6), value: fraction)
     }
 }
 

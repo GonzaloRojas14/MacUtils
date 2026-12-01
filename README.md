@@ -36,11 +36,11 @@ Al hacer clic se abre un panel de vidrio (Liquid Glass, en negro con acento dora
 |---|---|
 | **Barra de menú** | Consumo total del sistema (W) · temperatura promedio de la CPU (°C) |
 | **Panel: arriba** | Los mismos dos números en grande |
-| **Panel: Temperaturas** | CPU de rendimiento, CPU de eficiencia, GPU, batería y SSD, cada uno con su promedio, su máximo y la cantidad de sensores |
+| **Panel: Componentes** | CPU de rendimiento, CPU de eficiencia, GPU, batería y SSD. Arriba a la derecha, la temperatura; la barra muestra el **uso** (CPU y GPU), la **carga** (batería) o el **espacio ocupado** (SSD); abajo, el porcentaje y la temperatura máxima |
 | **Panel: Energía** | Consumo del sistema y potencia que entra por el cargador |
 | **Ajustes** | Apariencia (oscuro / claro / sistema) y abrir al iniciar sesión |
 
-Los colores de las barras de temperatura cambian según el calor: turquesa (< 45°), dorado (< 70°), naranja (< 85°) y rojo.
+La temperatura y el ícono de cada componente cambian de color según el calor: turquesa (< 45°), dorado (< 70°), naranja (< 85°) y rojo.
 
 ## Cuánto consume
 
@@ -55,7 +55,7 @@ Medido en una MacBook Air M5 con macOS 27, comparado con las dos apps que reempl
 
 Así lo logra:
 
-- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + CPU). Con el panel abierto mide todo cada 1 s.
+- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + temperatura de CPU). Con el panel abierto mide todo, incluido el uso de cada componente, cada 1 s.
 - **Se frena sola.** Con la pantalla apagada o bloqueada no mide nada.
 - **Despertares agrupados.** El temporizador tiene un margen del 20 %, así macOS puede juntar este despertar con los de otras apps y dejar el procesador dormido más tiempo.
 - **Redibuja solo si algo cambió.** El texto de la barra se actualiza únicamente cuando cambia el número, y el panel no se redibuja mientras está cerrado.
@@ -96,7 +96,7 @@ Para desinstalarla: salí desde el panel (botón **Salir**) y borrá `/Applicati
 /Applications/MacUtils.app/Contents/MacOS/MacUtils --dump
 ```
 
-Imprime los sensores que encontró en tu Mac y una lectura completa, y sale. Sirve para ver si tu chip expone los mismos sensores:
+Imprime los sensores que encontró en tu Mac, una lectura completa y el uso de cada componente, y sale. Sirve para ver si tu chip expone los mismos sensores:
 
 ```
 CPU · rendimiento: 42° (máx 44°) · 14 sensores: Tp00 Tp04 Tp0C …
@@ -106,6 +106,7 @@ Batería: 28° (máx 28°) · 3 sensores: TB0T TB1T TB2T
 SSD: 33° (máx 33°) · 2 sensores: TH0T TH0x
 Consumo: 12.3W · cargador: 0.0W
 Barra de menú: 12.3W · 41°
+Uso: CPU · rendimiento 6 % uso · CPU · eficiencia 17 % uso · GPU 43 % uso · Batería 65 % carga · SSD 47 % ocupado
 ```
 
 ## Cómo funciona
@@ -146,6 +147,7 @@ MacUtils/
 │       │   ├── FourCC.swift       "PSTR" ⇄ UInt32
 │       │   ├── SensorCatalog.swift Grupos de sensores y clasificación por prefijo
 │       │   ├── SensorReader.swift Descubrimiento y lectura de sensores
+│       │   ├── UsageReader.swift  Uso de CPU/GPU, carga de batería y espacio en SSD
 │       │   ├── Readings.swift     Modelo de datos y formato de texto
 │       │   └── SystemMonitor.swift Timer adaptable y pausa con pantalla bloqueada
 │       └── UI/
@@ -178,7 +180,7 @@ El proyecto es un Swift Package. Se puede abrir en Xcode con `open Package.swift
 ## Hoja de ruta
 
 - [x] **Parte 1:** consumo y temperaturas en la barra de menú, panel Liquid Glass, modo claro y oscuro, inicio de sesión
-- [ ] **Parte 2:** CPU y RAM (uso y apps que más consumen), batería (salud, ciclos, tiempo restante) y red (subida y bajada)
+- [ ] **Parte 2:** RAM y apps que más consumen, batería (salud, ciclos, tiempo restante) y red (subida y bajada)
 - [ ] **Parte 3:** historial del portapapeles (50 ítems, `⌘⇧V`, ignora contraseñas)
 - [ ] **Parte 4:** limpieza de disco (analiza cachés, `node_modules`, `.dmg` viejos, etc. y borra solo lo que confirmes)
 - [ ] **Parte 5:** cerrar apps pesadas desde el panel
@@ -196,6 +198,9 @@ No. Las claves y los formatos de los sensores son distintos en Intel.
 
 **¿Por qué el promedio y el máximo a veces son iguales?**
 Porque los sensores de un mismo grupo suelen estar a menos de 1° entre sí y se muestran redondeados.
+
+**¿Cómo sabe qué núcleos son de rendimiento y cuáles de eficiencia?**
+macOS numera primero los de eficiencia. La cantidad la da `sysctl hw.perflevel1.logicalcpu` (en un M5: 6 de eficiencia, del 0 al 5, y 4 Super, del 6 al 9). Se verificó cargando procesos de baja prioridad, que macOS manda solo a los núcleos de eficiencia.
 
 **¿Por qué no está en la App Store?**
 Las apps de la App Store corren en un entorno aislado (sandbox) que no permite leer el SMC.

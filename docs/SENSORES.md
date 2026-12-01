@@ -55,10 +55,23 @@ Esto tarda unos milisegundos y pasa una sola vez.
 | Situación | Qué lee | Cada cuánto |
 |---|---|---|
 | Panel cerrado | `PSTR` + CPU (`Tp`, `Te`): ~19 claves | 5 s |
-| Panel abierto | Todo: ~48 claves | 1 s |
+| Panel abierto | Todo: ~48 claves + uso de cada componente | 1 s |
 | Pantalla apagada o bloqueada | Nada | — |
 
 La temperatura de la barra es el **promedio de todos los núcleos de CPU**, ponderado por la cantidad de sensores de cada tipo.
+
+## Uso de cada componente (no viene del SMC)
+
+La barra de cada fila del panel muestra el uso, no la temperatura. Lo lee [`UsageReader`](../Sources/MacUtils/Core/UsageReader.swift), solo con el panel abierto:
+
+| Componente | Qué muestra la barra | De dónde sale |
+|---|---|---|
+| CPU · rendimiento / eficiencia | % de uso | `host_processor_info`: ticks ocupados / totales de cada núcleo entre dos lecturas. macOS numera primero los núcleos de eficiencia (`hw.perflevel1.logicalcpu`) |
+| GPU | % de uso | `Device Utilization %` dentro de `PerformanceStatistics` del servicio `IOAccelerator` |
+| Batería | % de carga | `CurrentCapacity` / `MaxCapacity` de `AppleSmartBattery` |
+| SSD | % ocupado | `statfs` sobre la carpeta de usuario (volumen de datos) |
+
+El uso de CPU necesita dos lecturas para calcularse, así que aparece un segundo después de abrir el panel. Al cerrarlo se descartan los ticks guardados, para no promediar el tiempo que estuvo cerrado.
 
 ## Probarlo en otra Mac
 

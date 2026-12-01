@@ -29,6 +29,8 @@ struct Readings: Equatable, Sendable {
     /// Temperatura por grupo. En modo liviano (panel cerrado) solo se llenan
     /// los grupos de CPU, que son los que se muestran en la barra.
     var groups: [SensorGroup: GroupStats] = [:]
+    /// Uso de cada componente (0…1). Solo se llena con el panel abierto.
+    var usage: [SensorGroup: Double] = [:]
 
     var isCharging: Bool { (chargerWatts ?? 0) > 0.5 }
 
@@ -58,6 +60,11 @@ enum Format {
     static func temperature(_ value: Double?) -> String {
         guard let value else { return "—" }
         return String(format: "%.0f°", value.rounded())
+    }
+
+    static func percent(_ value: Double?) -> String {
+        guard let value else { return "—" }
+        return String(format: "%.0f %%", (value * 100).rounded())
     }
 
     /// Texto de la barra de menú, por ejemplo "6.2W · 48°".

@@ -19,10 +19,15 @@ final class SystemMonitor {
     private(set) var menuBarText = "—"
 
     var panelVisible = false {
-        didSet { if panelVisible != oldValue { schedule() } }
+        didSet {
+            guard panelVisible != oldValue else { return }
+            if !panelVisible { usageReader.previousTicks = [] }
+            schedule()
+        }
     }
 
     @ObservationIgnored private let reader = try? SensorReader()
+    @ObservationIgnored private let usageReader = UsageReader()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var paused = false
 
@@ -47,7 +52,8 @@ final class SystemMonitor {
 
     private func tick() {
         guard let reader else { return }
-        let new = reader.sample(full: panelVisible)
+        var new = reader.sample(full: panelVisible)
+        if panelVisible { new.usage = usageReader.sample() }
         let text = Format.menuBar(new)
         if text != menuBarText { menuBarText = text }
         if panelVisible, new != readings { readings = new }

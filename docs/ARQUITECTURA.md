@@ -8,6 +8,7 @@ La regla principal del proyecto: **el menor código posible para leer sensores y
 |---|---|---|
 | `CSMC/smc.c` | Hablar con `AppleSMC` (abrir, listar, leer) | — |
 | `Core/SensorReader.swift` | Descubrir sensores una vez y leerlos | principal |
+| `Core/UsageReader.swift` | Uso de CPU/GPU, carga y espacio (solo panel abierto) | principal |
 | `Core/SystemMonitor.swift` | Decidir **cuándo** leer y publicar el resultado | principal |
 | `Core/Readings.swift` | Datos inmutables + formato de texto | — |
 | `UI/*` | Mostrar | principal |

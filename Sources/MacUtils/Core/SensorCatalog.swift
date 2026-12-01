@@ -22,6 +22,15 @@ enum SensorGroup: String, CaseIterable, Sendable {
         }
     }
 
+    /// Qué representa la barra de uso de cada componente.
+    var usageLabel: String {
+        switch self {
+        case .cpuPerformance, .cpuEfficiency, .gpu: "uso"
+        case .battery: "carga"
+        case .ssd: "ocupado"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .cpuPerformance: "cpu"

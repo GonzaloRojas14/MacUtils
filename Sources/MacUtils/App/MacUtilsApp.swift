@@ -10,6 +10,11 @@ struct MacUtilsApp: App {
         // `MacUtils --dump`: imprime los sensores encontrados y una lectura, y sale.
         if CommandLine.arguments.contains("--dump") {
             print((try? SensorReader())?.dump() ?? "No se pudo abrir el SMC.")
+            let usageReader = UsageReader()
+            _ = usageReader.sample() // la CPU necesita dos lecturas para medir
+            Thread.sleep(forTimeInterval: 1)
+            let usage = usageReader.sample()
+            print("Uso: " + SensorGroup.allCases.map { "\($0.title) \(Format.percent(usage[$0])) \($0.usageLabel)" }.joined(separator: " · "))
             exit(0)
         }
         _monitor = State(initialValue: SystemMonitor())

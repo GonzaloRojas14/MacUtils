@@ -56,6 +56,16 @@ struct ReadingsTests {
         #expect(Format.watts(readings.systemWatts) == "123W")
     }
 
+    @Test func cpuLoadFromTicks() {
+        let before: [UsageReader.Ticks] = [(10, 100), (0, 100), (50, 100)]
+        let now: [UsageReader.Ticks] = [(60, 200), (0, 200), (150, 200)]
+        #expect(UsageReader.load(now, before, 0..<1) == 0.5)  // 50 de 100
+        #expect(UsageReader.load(now, before, 1..<3) == 0.5)  // (0 + 100) de 200
+        #expect(UsageReader.load(before, before, 0..<3) == nil) // sin tiempo transcurrido
+        #expect(Format.percent(0.234) == "23 %")
+        #expect(Format.percent(nil) == "—")
+    }
+
     @Test func charging() {
         var readings = Readings()
         #expect(!readings.isCharging)

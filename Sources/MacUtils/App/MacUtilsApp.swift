@@ -25,6 +25,12 @@ struct MacUtilsApp: App {
                 print("Batería: \(b.percent) % · salud \(Format.percent(b.health)) (\(b.capacity)/\(b.designCapacity) mAh) · \(b.cycles)/\(b.designCycles) ciclos · restante \(b.minutesRemaining.map { Format.duration(minutes: $0) } ?? "—")")
             }
             print("Red: ↓ \(Format.rate(r.network?.download)) ↑ \(Format.rate(r.network?.upload))")
+            let appReader = AppActivityReader()
+            _ = appReader.sample()
+            Thread.sleep(forTimeInterval: 1)
+            let start = Date()
+            let apps = appReader.sample()
+            print("Apps (\(Int(Date().timeIntervalSince(start) * 1000)) ms): " + apps.prefix(5).map { "\($0.name) \(Format.percent($0.cpu)) \(Format.bytes($0.memory))" }.joined(separator: " · "))
             exit(0)
         }
         _monitor = State(initialValue: SystemMonitor())

@@ -1,0 +1,67 @@
+import Testing
+@testable import MacUtils
+
+@Suite("Clasificación de sensores")
+struct SensorCatalogTests {
+    @Test(arguments: [
+        ("Tp00", SensorGroup.cpuPerformance), ("Tp1E", .cpuPerformance),
+        ("Te04", .cpuEfficiency), ("Tg0K", .gpu),
+        ("TB0T", .battery), ("TB2T", .battery),
+        ("TH0x", .ssd), ("TH0T", .ssd),
+    ])
+    func classifiesKnownKeys(key: String, group: SensorGroup) {
+        #expect(SensorGroup.classify(key) == group)
+    }
+
+    @Test(arguments: ["PSTR", "Ts0P", "TAOL", "TBXT", "TB0", "Tp000", "", "tp00"])
+    func ignoresOtherKeys(key: String) {
+        #expect(SensorGroup.classify(key) == nil)
+    }
+}
+
+@Suite("FourCC")
+struct FourCCTests {
+    @Test func roundTrip() {
+        #expect(FourCC.encode("PSTR") == 0x5053_5452)
+        #expect(FourCC.decode(0x5053_5452) == "PSTR")
+        #expect(FourCC.decode(FourCC.encode("flt ")) == "flt ")
+    }
+}
+
+@Suite("Lecturas y formato")
+struct ReadingsTests {
+    @Test func groupStats() throws {
+        let stats = try #require(GroupStats([40, 42, 44]))
+        #expect(stats.average == 42)
+        #expect(stats.maximum == 44)
+        #expect(stats.sensorCount == 3)
+        #expect(GroupStats([]) == nil)
+    }
+
+    @Test func cpuAverageIsWeightedBySensorCount() {
+        var readings = Readings()
+        readings.groups[.cpuPerformance] = GroupStats(average: 50, maximum: 55, sensorCount: 3)
+        readings.groups[.cpuEfficiency] = GroupStats(average: 30, maximum: 31, sensorCount: 1)
+        #expect(readings.cpuAverage == 45)
+        #expect(readings.cpuMaximum == 55)
+    }
+
+    @Test func menuBarText() {
+        var readings = Readings()
+        #expect(Format.menuBar(readings) == "— · —")
+        readings.systemWatts = 6.24
+        readings.groups[.cpuPerformance] = GroupStats(average: 47.6, maximum: 50, sensorCount: 1)
+        #expect(Format.menuBar(readings) == "6.2W · 48°")
+        readings.systemWatts = 123.4
+        #expect(Format.watts(readings.systemWatts) == "123W")
+    }
+
+    @Test func charging() {
+        var readings = Readings()
+        #expect(!readings.isCharging)
+        readings.chargerWatts = 0.2
+        #expect(!readings.isCharging)
+        readings.chargerWatts = 30
+        #expect(readings.isCharging)
+    }
+}

@@ -19,6 +19,8 @@ final class UsageReader {
 
     private var previousTicks: [Ticks] = []
     private var previousNetwork: (bytes: [String: (rx: UInt32, tx: UInt32)], time: TimeInterval)?
+    /// "Capacidad máxima" de macOS. Se lee una vez (ver `macOSMaximumCapacity`).
+    var maximumCapacity: Int?
 
     private let efficiencyCores = UsageReader.sysctlInt("hw.perflevel1.logicalcpu")
     private let gpu = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOAccelerator"))
@@ -89,8 +91,33 @@ final class UsageReader {
             charging: property(battery, "IsCharging") as? Bool ?? false,
             pluggedIn: property(battery, "ExternalConnected") as? Bool ?? false,
             // 65535 = macOS todavía lo está calculando.
-            minutesRemaining: minutes.flatMap { $0 > 0 && $0 < 65535 ? $0 : nil }
+            minutesRemaining: minutes.flatMap { $0 > 0 && $0 < 65535 ? $0 : nil },
+            maximumCapacity: maximumCapacity
         )
+    }
+
+    /// La "Capacidad máxima" que muestra macOS no está en ninguna API pública:
+    /// solo la da `system_profiler` (~60 ms). Cambia unas décimas por mes, así
+    /// que se lee una sola vez al abrir la app, en segundo plano.
+    static func macOSMaximumCapacity() -> Int? {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
+        process.arguments = ["-json", "SPPowerDataType"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return nil }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let sections = json["SPPowerDataType"] as? [[String: Any]] else { return nil }
+        for section in sections {
+            if let health = section["sppower_battery_health_info"] as? [String: Any],
+               let text = health["sppower_battery_health_maximum_capacity"] as? String {
+                return Int(text.filter(\.isNumber)) // "98 %" → 98
+            }
+        }
+        return nil
     }
 
     // MARK: - RAM

@@ -12,6 +12,7 @@ struct MacUtilsApp: App {
         if CommandLine.arguments.contains("--dump") {
             print((try? SensorReader())?.dump() ?? "No se pudo abrir el SMC.")
             let usageReader = UsageReader()
+            usageReader.maximumCapacity = UsageReader.macOSMaximumCapacity()
             var r = Readings()
             usageReader.sample(into: &r) // CPU y red necesitan dos lecturas para medir
             Thread.sleep(forTimeInterval: 1)

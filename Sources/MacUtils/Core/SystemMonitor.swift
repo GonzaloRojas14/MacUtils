@@ -53,6 +53,10 @@ final class SystemMonitor {
             self.schedule()
         }
         schedule()
+        Task { [weak self] in
+            let capacity = await Task.detached(priority: .utility) { UsageReader.macOSMaximumCapacity() }.value
+            self?.usageReader.maximumCapacity = capacity
+        }
     }
 
     private func schedule() {

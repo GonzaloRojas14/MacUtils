@@ -81,10 +81,15 @@ struct BatteryStats: Equatable, Sendable {
     var charging: Bool
     var pluggedIn: Bool
     var minutesRemaining: Int?
+    /// "Capacidad máxima" tal cual la muestra macOS (Ajustes → Batería).
+    var maximumCapacity: Int? = nil
 
-    /// Capacidad actual respecto de la de fábrica. macOS muestra un número
-    /// parecido ("Capacidad máxima") pero con una fórmula propia no pública.
-    var health: Double? { designCapacity > 0 ? Double(capacity) / Double(designCapacity) : nil }
+    /// Salud: el número de macOS si lo tenemos; si no, mAh actuales sobre los
+    /// de fábrica (da parecido, pero macOS usa una fórmula propia no pública).
+    var health: Double? {
+        if let maximumCapacity { return Double(maximumCapacity) / 100 }
+        return designCapacity > 0 ? Double(capacity) / Double(designCapacity) : nil
+    }
 }
 
 struct NetworkRates: Equatable, Sendable {

@@ -84,7 +84,10 @@ struct ReadingsTests {
     @Test func batteryHealthAndFormats() {
         let battery = BatteryStats(percent: 54, capacity: 4404, designCapacity: 4629, cycles: 60,
                                    designCycles: 1000, charging: false, pluggedIn: false, minutesRemaining: 417)
-        #expect(Format.percent(battery.health) == "95 %")
+        #expect(Format.percent(battery.health) == "95 %") // sin el dato de macOS: mAh / mAh
+        var withMacOS = battery
+        withMacOS.maximumCapacity = 98
+        #expect(Format.percent(withMacOS.health) == "98 %") // con el dato de macOS, ese manda
         #expect(Format.duration(minutes: 417) == "6 h 57 min")
         #expect(Format.duration(minutes: 42) == "42 min")
         #expect(!Format.rate(0).contains("Zero"))

@@ -6,11 +6,11 @@ import Observation
 /// Para gastar lo mínimo:
 /// - Panel cerrado: cada 5 s lee solo consumo + CPU y actualiza el texto de la
 ///   barra únicamente si cambió.
-/// - Panel abierto: cada 1 s lee todo.
+/// - Panel abierto: cada 3 s lee todo, incluido el uso de cada componente.
 /// - Pantalla apagada o bloqueada: no lee nada.
 /// - `tolerance` del 20 % para que macOS agrupe este despertar con otros.
 ///
-/// Leer ~20 claves del SMC tarda menos de 1 ms, así que alcanza con el hilo
+/// Una lectura liviana (8 claves del SMC, ~150 µs cada una) tarda ~1.2 ms, así que alcanza con el hilo
 /// principal: no hacen falta colas ni hilos extra.
 @MainActor
 @Observable
@@ -19,11 +19,7 @@ final class SystemMonitor {
     private(set) var menuBarText = "—"
 
     var panelVisible = false {
-        didSet {
-            guard panelVisible != oldValue else { return }
-            if !panelVisible { usageReader.previousTicks = [] }
-            schedule()
-        }
+        didSet { if panelVisible != oldValue { schedule() } }
     }
 
     @ObservationIgnored private let reader = try? SensorReader()
@@ -41,7 +37,7 @@ final class SystemMonitor {
         timer = nil
         guard !paused else { return }
         tick()
-        let interval: TimeInterval = panelVisible ? 1 : 5
+        let interval: TimeInterval = panelVisible ? 3 : 5
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -53,7 +49,11 @@ final class SystemMonitor {
     private func tick() {
         guard let reader else { return }
         var new = reader.sample(full: panelVisible)
-        if panelVisible { new.usage = usageReader.sample() }
+        if panelVisible {
+            new.usage = usageReader.sample()
+        } else {
+            usageReader.recordCPUTicks() // así al abrir el panel el uso de CPU ya tiene base
+        }
         let text = Format.menuBar(new)
         if text != menuBarText { menuBarText = text }
         if panelVisible, new != readings { readings = new }

@@ -16,14 +16,14 @@ La regla principal del proyecto: **el menor código posible para leer sensores y
 ## Decisiones
 
 ### Todo en el hilo principal
-Leer ~20 claves del SMC tarda **menos de 1 ms**. Moverlo a otro hilo agregaría una cola, saltos entre hilos y problemas de concurrencia para ahorrar nada. Un `Timer` en el hilo principal es lo más simple y lo más barato.
+Una lectura liviana (8 claves del SMC, ~150 µs cada una) tarda **~1.2 ms**, y una completa con el panel abierto (~48 claves) unos 7 ms. Moverlo a otro hilo agregaría una cola, saltos entre hilos y problemas de concurrencia para ahorrar nada. Un `Timer` en el hilo principal es lo más simple y lo más barato.
 
 ### `Timer` con tolerancia del 20 %
 `timer.tolerance = interval * 0.2` le permite a macOS correr el disparo unos cientos de milisegundos y **juntarlo con otros despertares del sistema**. Para la batería, lo que más cuesta es despertar al procesador seguido, no el trabajo que se hace.
 
 ### Frecuencia según lo que se ve
 - La barra solo muestra dos números, así que con el panel cerrado alcanza con 5 s y con leer consumo y CPU.
-- El panel abierto lee todo cada 1 s, para que se sienta "en vivo".
+- El panel abierto lee todo cada 3 s: alcanza para seguir cómo cambian los valores y despierta al procesador un tercio de las veces que con 1 s.
 - `SystemMonitor.panelVisible` se activa con `onAppear` y `onDisappear` del panel y reprograma el timer al instante.
 
 ### Pausa con la pantalla bloqueada

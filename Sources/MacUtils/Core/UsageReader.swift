@@ -13,8 +13,7 @@ import IOKit
 final class UsageReader {
     typealias Ticks = (busy: UInt64, total: UInt64)
 
-    /// Se vacía al cerrar el panel, para no promediar el tiempo que estuvo cerrado.
-    var previousTicks: [Ticks] = []
+    private var previousTicks: [Ticks] = []
 
     private let efficiencyCores = UsageReader.sysctlInt("hw.perflevel1.logicalcpu")
     private let gpu = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOAccelerator"))
@@ -23,6 +22,12 @@ final class UsageReader {
     deinit {
         IOObjectRelease(gpu)
         IOObjectRelease(battery)
+    }
+
+    /// Guarda los contadores de CPU sin calcular nada (una llamada al sistema).
+    /// Se usa con el panel cerrado para que, al abrirlo, el uso salga al instante.
+    func recordCPUTicks() {
+        previousTicks = Self.cpuTicks()
     }
 
     func sample() -> [SensorGroup: Double] {

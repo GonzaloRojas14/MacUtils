@@ -20,7 +20,7 @@ struct SettingsView: View {
                     if let error = settings.launchAtLoginError {
                         Text(error).font(.caption).foregroundStyle(Theme.hot)
                     }
-                    Text("MacUtils \(settings.version) · barra cada 5 s, panel cada 1 s, en pausa con la pantalla bloqueada.")
+                    Text("MacUtils \(settings.version) · barra cada 5 s, panel cada 3 s, en pausa con la pantalla bloqueada.")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)

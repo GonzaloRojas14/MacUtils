@@ -50,12 +50,14 @@ Al arrancar, [`SensorReader`](../Sources/MacUtils/Core/SensorReader.swift):
 
 Esto tarda unos milisegundos y pasa una sola vez.
 
+**Costo de cada lectura:** el SMC es un chip aparte y cada clave tarda **~150 µs** en responder (medido en un M5). Por eso importa cuántas se leen por ciclo.
+
 ## Qué se lee en cada momento
 
 | Situación | Qué lee | Cada cuánto |
 |---|---|---|
-| Panel cerrado | `PSTR` + CPU (`Tp`, `Te`): ~19 claves | 5 s |
-| Panel abierto | Todo: ~48 claves + uso de cada componente | 1 s |
+| Panel cerrado | `PSTR` + uno de cada tres sensores de CPU: 8 claves (~1.2 ms) | 5 s |
+| Panel abierto | Todo: ~48 claves + uso de cada componente | 3 s |
 | Pantalla apagada o bloqueada | Nada | — |
 
 La temperatura de la barra es el **promedio de todos los núcleos de CPU**, ponderado por la cantidad de sensores de cada tipo.
@@ -71,7 +73,7 @@ La barra de cada fila del panel muestra el uso, no la temperatura. Lo lee [`Usag
 | Batería | % de carga | `CurrentCapacity` / `MaxCapacity` de `AppleSmartBattery` |
 | SSD | % ocupado | `statfs` sobre la carpeta de usuario (volumen de datos) |
 
-El uso de CPU necesita dos lecturas para calcularse, así que aparece un segundo después de abrir el panel. Al cerrarlo se descartan los ticks guardados, para no promediar el tiempo que estuvo cerrado.
+El uso de CPU necesita dos lecturas para calcularse. Por eso, con el panel cerrado se guardan los ticks en cada lectura de 5 s (una sola llamada al sistema): al abrir el panel, el uso aparece al instante con el promedio de los últimos segundos.
 
 ## Probarlo en otra Mac
 

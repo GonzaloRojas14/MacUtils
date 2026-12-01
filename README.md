@@ -52,14 +52,16 @@ Medido en una MacBook Air M5 con macOS 27, comparado con las dos apps que reempl
 | CPU | 0.8 % | **0.0 %** |
 | Impacto energético (Monitor de Actividad) | 1.0 | **0.0** |
 | Tamaño de la app | 54 MB | **436 KB** |
+| Despertares por minuto (panel cerrado) | — | **12** (uno por lectura) |
+| Tiempo de CPU por minuto (panel cerrado) | — | **~0.08 s** |
 
 Así lo logra:
 
-- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + temperatura de CPU). Con el panel abierto mide todo, incluido el uso de cada componente, cada 1 s.
+- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + temperatura de CPU). Con el panel abierto mide todo, incluido el uso de cada componente, cada 3 s.
 - **Se frena sola.** Con la pantalla apagada o bloqueada no mide nada.
 - **Despertares agrupados.** El temporizador tiene un margen del 20 %, así macOS puede juntar este despertar con los de otras apps y dejar el procesador dormido más tiempo.
 - **Redibuja solo si algo cambió.** El texto de la barra se actualiza únicamente cuando cambia el número, y el panel no se redibuja mientras está cerrado.
-- **Un catálogo, una vez.** Al arrancar recorre las ~2400 claves del SMC y se queda con unas 50 útiles. Después solo consulta esas.
+- **Pocas consultas al chip.** Cada clave del SMC tarda ~150 µs en responder. Al arrancar recorre una vez las ~2400 y se queda con unas 50 útiles. Con el panel cerrado lee solo 8: consumo y uno de cada tres sensores de CPU, que están a menos de 1° entre sí, así que el promedio no cambia.
 - **Nativa.** Swift + SwiftUI, sin frameworks de terceros ni procesos auxiliares.
 
 ## Requisitos
@@ -121,7 +123,7 @@ Uso: CPU · rendimiento 6 % uso · CPU · eficiencia 17 % uso · GPU 43 % uso ·
  SensorReader ──────────────── descubre sensores por prefijo y los lee
         │
         ▼
- SystemMonitor ─────────────── Timer adaptable (5 s / 1 s / pausa)
+ SystemMonitor ─────────────── Timer adaptable (5 s / 3 s / pausa)
         │  @Observable
         ▼
  MenuBarExtra ─ texto de la barra + PanelView (SwiftUI, Liquid Glass)

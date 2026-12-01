@@ -65,6 +65,12 @@ La "Capacidad máxima" de macOS no coincide con mAh actuales / mAh de fábrica y
 ### Limpieza a pedido
 No hay escaneos en segundo plano: el análisis corre con `Task.detached(priority: .utility)` solo al tocar **Analizar**. Cada elemento se mide y se borra por separado, así lo que falla (permisos, en uso) se saltea sin frenar el resto. Las cachés de Apple (`com.apple.*`) no se tocan.
 
+### Mostrar el escritorio
+Primero se probó ocultar todas las apps (`NSRunningApplication.hide()`), pero macOS le pasa el foco a otra app y esa se vuelve a mostrar, y una app de barra de menú no puede quedarse con el foco desde un atajo global (activación cooperativa de macOS 14+). La solución es pedirle al Dock su propia función "Mostrar escritorio" con `CoreDockSendNotification("com.apple.showdesktop.awake")`, que alterna sola. Es privada, así que se carga con `dlsym`: si no existe, no hace nada.
+
+### Varios atajos globales
+`GlobalHotKey` registra cada atajo con un id (`Slot`) y un solo manejador de Carbon reparte el evento según el id.
+
 ### C para el SMC, Swift para el resto
 El driver exige una estructura de 80 bytes con un layout exacto. En C es directo y se verifica al compilar (`_Static_assert`). El resto es Swift moderno.
 

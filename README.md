@@ -8,7 +8,14 @@ La barra de menú muestra cuántos watts consume tu Mac y a qué temperatura est
 12.3W · 41°
 ```
 
-Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con cinco pestañas. Todo pasa en ese popup, sin ventanas aparte. Y con **⇧⌘V**, desde cualquier app, elegís qué pegar entre lo último que copiaste.
+Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con cinco pestañas. Todo pasa en ese popup, sin ventanas aparte. Además, desde cualquier app:
+
+| Atajo | Qué hace |
+|---|---|
+| **⇧⌘V** | Historial del portapapeles: elegís qué pegar entre lo último que copiaste |
+| **⌃⌥D** | Mostrar el escritorio: corre todas las ventanas a los costados; otra vez, las vuelve |
+
+Los dos atajos se pueden cambiar o apagar en Ajustes.
 
 > Nació para reemplazar a Macs Fan Control y WattSec en una MacBook Air M5 usando menos recursos que las dos juntas, y fue sumando utilidades sin perder eso: con el popup cerrado gasta lo mismo que la primera versión.
 
@@ -63,7 +70,7 @@ Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y
 | Dependencias de proyectos | `node_modules`, `.next`, `.vscode-test` en Escritorio, Documentos, Developer y Projects | se borran: se recuperan con `npm install` | ❌ |
 
 ### ⚙️ Ajustes
-Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático) y abrir al iniciar sesión.
+Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático), atajo para mostrar el escritorio (`⌃⌥D`, `⌃⌥⌘D` o `⇧⌘D`) y abrir al iniciar sesión.
 
 ## Historial del portapapeles
 
@@ -229,6 +236,9 @@ Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de
 
 **Después de reinstalar, el pegado automático o el volumen dejaron de andar.**
 Es la firma "ad hoc": cada compilación es otra firma para macOS. Volvé a dar el permiso (Ajustes del sistema → Privacidad y seguridad).
+
+**¿"Mostrar escritorio" minimiza las ventanas?**
+No: usa la función nativa de macOS (la de Mission Control), que corre las ventanas a los costados con animación y las vuelve a su lugar con el mismo atajo. Es más rápido que minimizar, no llena el Dock y no necesita permisos. Se le pide al Dock con `CoreDockSendNotification`, una función privada de macOS que usan muchas utilidades; si algún día desaparece, el atajo deja de hacer algo, pero la app sigue funcionando.
 
 **¿Por qué no controla ventiladores?**
 Se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador.

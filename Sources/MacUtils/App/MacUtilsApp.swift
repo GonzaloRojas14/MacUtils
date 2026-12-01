@@ -40,6 +40,7 @@ struct MacUtilsApp: App {
         let clipboard = ClipboardPicker(history: ClipboardHistory())
         let saved = AppSettings.shared
         clipboard.configure(enabled: saved.clipboardEnabled, shortcut: saved.clipboardShortcut)
+        ShowDesktop.configure(enabled: saved.desktopShortcutEnabled, shortcut: saved.desktopShortcut)
         _clipboard = State(initialValue: clipboard)
     }
 

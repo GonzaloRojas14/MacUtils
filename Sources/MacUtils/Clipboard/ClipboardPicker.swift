@@ -24,9 +24,9 @@ final class ClipboardPicker {
     func configure(enabled: Bool, shortcut: ClipboardShortcut) {
         history.setEnabled(enabled)
         if enabled {
-            GlobalHotKey.register(shortcut) { [weak self] in self?.toggle() }
+            GlobalHotKey.register(.clipboard, keyCode: kVK_ANSI_V, modifiers: shortcut.modifiers) { [weak self] in self?.toggle() }
         } else {
-            GlobalHotKey.unregister()
+            GlobalHotKey.unregister(.clipboard)
             close()
         }
     }

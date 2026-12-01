@@ -52,6 +52,23 @@ struct SettingsView: View {
                 }
             }
 
+            GlassCard(title: "Mostrar escritorio", symbol: "menubar.dock.rectangle") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Atajo para ver el escritorio", isOn: $settings.desktopShortcutEnabled)
+                        .toggleStyle(.switch)
+                    if settings.desktopShortcutEnabled {
+                        Picker("Atajo", selection: $settings.desktopShortcut) {
+                            ForEach(DesktopShortcut.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        Text("Corre todas las ventanas a los costados (como Mission Control) y, con el mismo atajo, las vuelve a su lugar.")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
             GlassCard(title: "Sistema", symbol: "gearshape.2") {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Abrir al iniciar sesión", isOn: $settings.launchAtLogin)
@@ -69,6 +86,12 @@ struct SettingsView: View {
         .onAppear { canAutoPaste = ClipboardPicker.canAutoPaste }
         .onChange(of: settings.clipboardEnabled) { applyClipboard() }
         .onChange(of: settings.clipboardShortcut) { applyClipboard() }
+        .onChange(of: settings.desktopShortcutEnabled) { applyDesktop() }
+        .onChange(of: settings.desktopShortcut) { applyDesktop() }
+    }
+
+    private func applyDesktop() {
+        ShowDesktop.configure(enabled: settings.desktopShortcutEnabled, shortcut: settings.desktopShortcut)
     }
 
     private func applyClipboard() {

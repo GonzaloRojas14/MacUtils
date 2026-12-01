@@ -37,6 +37,15 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(clipboardShortcut.rawValue, forKey: "clipboardShortcut") }
     }
 
+    /// Atajo para mostrar el escritorio (prendido por defecto, ⌃⌥D).
+    var desktopShortcutEnabled = UserDefaults.standard.object(forKey: "desktopShortcutEnabled") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(desktopShortcutEnabled, forKey: "desktopShortcutEnabled") }
+    }
+
+    var desktopShortcut = DesktopShortcut(rawValue: UserDefaults.standard.string(forKey: "desktopShortcut") ?? "") ?? .controlOptionD {
+        didSet { UserDefaults.standard.set(desktopShortcut.rawValue, forKey: "desktopShortcut") }
+    }
+
     /// Abrir MacUtils al iniciar sesión (lo administra macOS con SMAppService).
     var launchAtLogin = SMAppService.mainApp.status == .enabled {
         didSet {

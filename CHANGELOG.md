@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-01
+
+- Atajo global **⌃⌥D** para mostrar el escritorio (la función nativa de Mission Control) y volver con el mismo atajo. Se puede cambiar a ⌃⌥⌘D o ⇧⌘D, o apagar, en Ajustes.
+
 ## 0.3.0 — 2026-12-01
 
 Todo dentro del popup, organizado en pestañas de vidrio (Monitor, Apps, Sonido, Limpieza y Ajustes). Con el popup cerrado gasta lo mismo que antes.

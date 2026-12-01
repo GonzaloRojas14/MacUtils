@@ -3,7 +3,7 @@ import SwiftUI
 /// Pestañas del popup. El monitor usa la pestaña visible para leer solo lo
 /// que se está mirando.
 enum PanelTab: String, CaseIterable, Identifiable {
-    case monitor, apps, cleaner, settings
+    case monitor, apps, sound, cleaner, settings
 
     var id: String { rawValue }
 
@@ -11,6 +11,7 @@ enum PanelTab: String, CaseIterable, Identifiable {
         switch self {
         case .monitor: "Monitor"
         case .apps: "Apps"
+        case .sound: "Sonido"
         case .cleaner: "Limpieza"
         case .settings: "Ajustes"
         }
@@ -20,6 +21,7 @@ enum PanelTab: String, CaseIterable, Identifiable {
         switch self {
         case .monitor: "gauge.with.dots.needle.67percent"
         case .apps: "square.grid.2x2"
+        case .sound: "speaker.wave.2"
         case .cleaner: "sparkles.rectangle.stack"
         case .settings: "gearshape"
         }

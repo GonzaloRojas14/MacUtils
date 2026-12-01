@@ -24,6 +24,8 @@
 	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>MacUtils intercepta el audio de cada app solo para bajarle el volumen o silenciarla. No graba ni guarda nada.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Gonzalo Rojas · Licencia MIT</string>
 </dict>

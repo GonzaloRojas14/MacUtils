@@ -74,16 +74,21 @@ final class AppActivityReader {
         return results.sorted { ($0.cpu ?? 0, $0.memory) > ($1.cpu ?? 0, $1.memory) }
     }
 
-    /// Ruta del ".app" más externo que contiene al ejecutable del proceso
-    /// (se guarda en caché: no cambia mientras el proceso vive).
+    /// Con caché: la ruta no cambia mientras el proceso vive.
     private func appPath(of pid: pid_t) -> String? {
         if let cached = appPathOfPid[pid] { return cached.isEmpty ? nil : cached }
+        let app = Self.appPath(of: pid)
+        appPathOfPid[pid] = app ?? ""
+        return app
+    }
+
+    /// Ruta del ".app" más externo que contiene al ejecutable del proceso:
+    /// ".../Google Chrome.app/Contents/Frameworks/…/Helper" → ".../Google Chrome.app".
+    static func appPath(of pid: pid_t) -> String? {
         var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
         guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
         let path = String(cString: buffer)
-        let app = path.range(of: ".app/").map { String(path[..<$0.lowerBound]) + ".app" } ?? ""
-        appPathOfPid[pid] = app
-        return app.isEmpty ? nil : app
+        return path.range(of: ".app/").map { String(path[..<$0.lowerBound]) + ".app" }
     }
 
     private static func allPids() -> [pid_t] {

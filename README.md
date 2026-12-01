@@ -1,0 +1,205 @@
+# MacUtils
+
+**Temperaturas y consumo de tu Mac en la barra de menú. Nativa, liviana y con diseño Liquid Glass.**
+
+MacUtils muestra en la barra de menú cuántos watts consume tu Mac y a qué temperatura está la CPU:
+
+```
+12.3W · 41°
+```
+
+Al hacer clic se abre un panel de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con el detalle de cada sensor.
+
+> Nació para reemplazar a dos apps (Macs Fan Control y WattSec) en una MacBook Air M5, que no tiene ventiladores, usando menos recursos que las dos juntas.
+
+---
+
+## Índice
+
+- [Qué muestra](#qué-muestra)
+- [Cuánto consume](#cuánto-consume)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Cómo funciona](#cómo-funciona)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Desarrollo](#desarrollo)
+- [Hoja de ruta](#hoja-de-ruta)
+- [Preguntas frecuentes](#preguntas-frecuentes)
+- [Licencia](#licencia)
+
+---
+
+## Qué muestra
+
+| Dónde | Qué |
+|---|---|
+| **Barra de menú** | Consumo total del sistema (W) · temperatura promedio de la CPU (°C) |
+| **Panel: arriba** | Los mismos dos números en grande |
+| **Panel: Temperaturas** | CPU de rendimiento, CPU de eficiencia, GPU, batería y SSD, cada uno con su promedio, su máximo y la cantidad de sensores |
+| **Panel: Energía** | Consumo del sistema y potencia que entra por el cargador |
+| **Ajustes** | Apariencia (oscuro / claro / sistema) y abrir al iniciar sesión |
+
+Los colores de las barras de temperatura cambian según el calor: turquesa (< 45°), dorado (< 70°), naranja (< 85°) y rojo.
+
+## Cuánto consume
+
+Medido en una MacBook Air M5 con macOS 27, comparado con las dos apps que reemplaza:
+
+| | Macs Fan Control + WattSec | **MacUtils** |
+|---|---|---|
+| Memoria | 68 MB | **16 MB** |
+| CPU | 0.8 % | **0.0 %** |
+| Impacto energético (Monitor de Actividad) | 1.0 | **0.0** |
+| Tamaño de la app | 54 MB | **436 KB** |
+
+Así lo logra:
+
+- **Frecuencia adaptable.** Con el panel cerrado mide cada 5 s y solo lo que muestra la barra (consumo + CPU). Con el panel abierto mide todo cada 1 s.
+- **Se frena sola.** Con la pantalla apagada o bloqueada no mide nada.
+- **Despertares agrupados.** El temporizador tiene un margen del 20 %, así macOS puede juntar este despertar con los de otras apps y dejar el procesador dormido más tiempo.
+- **Redibuja solo si algo cambió.** El texto de la barra se actualiza únicamente cuando cambia el número, y el panel no se redibuja mientras está cerrado.
+- **Un catálogo, una vez.** Al arrancar recorre las ~2400 claves del SMC y se queda con unas 50 útiles. Después solo consulta esas.
+- **Nativa.** Swift + SwiftUI, sin frameworks de terceros ni procesos auxiliares.
+
+## Requisitos
+
+- Mac con **Apple Silicon** (M1 o posterior).
+- **macOS 26 (Tahoe) o posterior**, necesario para Liquid Glass.
+- Para compilar: Xcode 26+ o las Command Line Tools con Swift 6.2+.
+
+## Instalación
+
+Por ahora se instala compilándola (son unos segundos):
+
+```bash
+git clone https://github.com/GonzaloRojas14/MacUtils.git
+cd MacUtils
+./scripts/build-app.sh --install
+```
+
+Esto compila en modo release, arma `MacUtils.app`, la copia a `/Applications` y la abre. Vas a ver los números en la barra de menú.
+
+> La app está firmada "ad hoc" (sin cuenta de desarrollador de Apple). Como la compilás vos en tu Mac, macOS la abre sin problemas.
+
+Para desinstalarla: salí desde el panel (botón **Salir**) y borrá `/Applications/MacUtils.app`.
+
+## Uso
+
+- **Clic** en los números de la barra → abre el panel.
+- **Ajustes** (abajo a la izquierda) → apariencia y abrir al iniciar sesión.
+- **Salir** (abajo a la derecha, o `⌘Q` con el panel abierto).
+
+### Diagnóstico desde la terminal
+
+```bash
+/Applications/MacUtils.app/Contents/MacOS/MacUtils --dump
+```
+
+Imprime los sensores que encontró en tu Mac y una lectura completa, y sale. Sirve para ver si tu chip expone los mismos sensores:
+
+```
+CPU · rendimiento: 42° (máx 44°) · 14 sensores: Tp00 Tp04 Tp0C …
+CPU · eficiencia: 38° (máx 38°) · 4 sensores: Te04 Te08 Te0C Te0R
+GPU: 38° (máx 38°) · 23 sensores: Tg04 Tg0C …
+Batería: 28° (máx 28°) · 3 sensores: TB0T TB1T TB2T
+SSD: 33° (máx 33°) · 2 sensores: TH0T TH0x
+Consumo: 12.3W · cargador: 0.0W
+Barra de menú: 12.3W · 41°
+```
+
+## Cómo funciona
+
+```
+ AppleSMC (driver del kernel)
+        │  IOKit, solo lectura
+        ▼
+ CSMC  ─ smc.c ─────────────── habla con el chip (C, ~130 líneas)
+        │
+        ▼
+ SensorReader ──────────────── descubre sensores por prefijo y los lee
+        │
+        ▼
+ SystemMonitor ─────────────── Timer adaptable (5 s / 1 s / pausa)
+        │  @Observable
+        ▼
+ MenuBarExtra ─ texto de la barra + PanelView (SwiftUI, Liquid Glass)
+```
+
+- **[docs/SENSORES.md](docs/SENSORES.md)**: qué es el SMC, cómo se leen las claves y qué significa cada prefijo (`Tp`, `Te`, `Tg`, `TB`, `TH`, `PSTR`, `PDTR`).
+- **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**: las decisiones de diseño y por qué el código es tan corto.
+
+## Estructura del proyecto
+
+```
+MacUtils/
+├── Package.swift                  Swift Package: CSMC (C) + MacUtils (app) + tests
+├── Sources/
+│   ├── CSMC/                      Acceso al SMC en C (layout exacto de 80 bytes)
+│   │   ├── include/smc.h
+│   │   └── smc.c
+│   └── MacUtils/
+│       ├── App/
+│       │   ├── MacUtilsApp.swift  Punto de entrada: MenuBarExtra y --dump
+│       │   └── AppSettings.swift  Apariencia e inicio de sesión
+│       ├── Core/
+│       │   ├── FourCC.swift       "PSTR" ⇄ UInt32
+│       │   ├── SensorCatalog.swift Grupos de sensores y clasificación por prefijo
+│       │   ├── SensorReader.swift Descubrimiento y lectura de sensores
+│       │   ├── Readings.swift     Modelo de datos y formato de texto
+│       │   └── SystemMonitor.swift Timer adaptable y pausa con pantalla bloqueada
+│       └── UI/
+│           ├── Theme.swift        Paleta (black glass + dorado / claro)
+│           ├── Components.swift   Tarjetas de vidrio, filas y barras de calor
+│           ├── PanelView.swift    El panel
+│           └── SettingsView.swift Ajustes
+├── Tests/MacUtilsTests/           Tests de clasificación, FourCC y formato
+├── Resources/Info.plist           App de barra de menú (LSUIElement), sin ícono en el Dock
+├── scripts/build-app.sh           Compila y arma la .app (--install la instala)
+└── docs/                          Documentación técnica
+```
+
+## Desarrollo
+
+```bash
+swift build                        # compila (debug)
+swift test                         # corre los tests
+swift run MacUtils --dump          # prueba la lectura de sensores
+./scripts/build-app.sh --install   # arma, instala y abre la app
+```
+
+El proyecto es un Swift Package. Se puede abrir en Xcode con `open Package.swift`.
+
+**Convenciones:**
+- Código en inglés y comentarios y documentación en español.
+- Lo mínimo indispensable: sin dependencias externas y sin capas que no hagan falta.
+- Cada funcionalidad nueva va en su propio commit y con sus tests si tiene lógica.
+
+## Hoja de ruta
+
+- [x] **Parte 1:** consumo y temperaturas en la barra de menú, panel Liquid Glass, modo claro y oscuro, inicio de sesión
+- [ ] **Parte 2:** CPU y RAM (uso y apps que más consumen), batería (salud, ciclos, tiempo restante) y red (subida y bajada)
+- [ ] **Parte 3:** historial del portapapeles (50 ítems, `⌘⇧V`, ignora contraseñas)
+- [ ] **Parte 4:** limpieza de disco (analiza cachés, `node_modules`, `.dmg` viejos, etc. y borra solo lo que confirmes)
+- [ ] **Parte 5:** cerrar apps pesadas desde el panel
+
+## Preguntas frecuentes
+
+**¿Necesita permisos de administrador?**
+No. Leer el SMC no requiere permisos especiales. MacUtils **nunca escribe** en el SMC.
+
+**¿Por qué no controla ventiladores?**
+Porque se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador, que es justamente lo que hace pesada a otras apps.
+
+**¿Funciona en Macs con Intel?**
+No. Las claves y los formatos de los sensores son distintos en Intel.
+
+**¿Por qué el promedio y el máximo a veces son iguales?**
+Porque los sensores de un mismo grupo suelen estar a menos de 1° entre sí y se muestran redondeados.
+
+**¿Por qué no está en la App Store?**
+Las apps de la App Store corren en un entorno aislado (sandbox) que no permite leer el SMC.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Gonzalo Rojas

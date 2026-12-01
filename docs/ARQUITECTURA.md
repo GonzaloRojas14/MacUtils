@@ -1,0 +1,55 @@
+# Arquitectura y decisiones
+
+La regla principal del proyecto: **el menor código posible para leer sensores y mostrarlos, gastando lo mínimo.** Cada pieza tiene una sola responsabilidad y no hay capas "por las dudas".
+
+## Piezas
+
+| Archivo | Responsabilidad | Hilo |
+|---|---|---|
+| `CSMC/smc.c` | Hablar con `AppleSMC` (abrir, listar, leer) | — |
+| `Core/SensorReader.swift` | Descubrir sensores una vez y leerlos | principal |
+| `Core/SystemMonitor.swift` | Decidir **cuándo** leer y publicar el resultado | principal |
+| `Core/Readings.swift` | Datos inmutables + formato de texto | — |
+| `UI/*` | Mostrar | principal |
+
+## Decisiones
+
+### Todo en el hilo principal
+Leer ~20 claves del SMC tarda **menos de 1 ms**. Moverlo a otro hilo agregaría una cola, saltos entre hilos y problemas de concurrencia para ahorrar nada. Un `Timer` en el hilo principal es lo más simple y lo más barato.
+
+### `Timer` con tolerancia del 20 %
+`timer.tolerance = interval * 0.2` le permite a macOS correr el disparo unos cientos de milisegundos y **juntarlo con otros despertares del sistema**. Para la batería, lo que más cuesta es despertar al procesador seguido, no el trabajo que se hace.
+
+### Frecuencia según lo que se ve
+- La barra solo muestra dos números, así que con el panel cerrado alcanza con 5 s y con leer consumo y CPU.
+- El panel abierto lee todo cada 1 s, para que se sienta "en vivo".
+- `SystemMonitor.panelVisible` se activa con `onAppear` y `onDisappear` del panel y reprograma el timer al instante.
+
+### Pausa con la pantalla bloqueada
+Escucha `screensDidSleep`, `sessionDidResignActive` y `com.apple.screenIsLocked` (y sus opuestos). Si nadie puede ver la pantalla, no tiene sentido medir.
+
+### Redibujar solo cuando cambia
+`SystemMonitor` es `@Observable`. La barra lee solo `menuBarText`, que se asigna **únicamente si el texto cambió**. Con eso SwiftUI no redibuja la barra cuando la temperatura varía 0.1° y el número redondeado sigue igual. `readings` (lo que usa el panel) solo se actualiza con el panel abierto.
+
+### C para el SMC, Swift para el resto
+El driver exige una estructura de 80 bytes con un layout exacto. En C es directo y se verifica al compilar (`_Static_assert`). El resto es Swift moderno.
+
+### Sin `.xcodeproj`
+Es un Swift Package más un script de unas 30 líneas (`scripts/build-app.sh`) que arma la `.app`. Menos archivos generados, diffs limpios y se compila con `swift build`.
+
+### Sin dependencias
+Solo frameworks de Apple: IOKit, SwiftUI, AppKit y ServiceManagement (para "abrir al iniciar sesión").
+
+## Diseño visual
+
+- **Liquid Glass** (macOS 26+): `.glassEffect()` en tarjetas y mosaicos, `GlassEffectContainer` para que los vidrios vecinos se fusionen, y `.buttonStyle(.glass)` en los botones.
+- **Oscuro por defecto ("black glass"):** sobre el vidrio del sistema va una capa negra al 55 % (`Theme.backdrop`) y el acento es dorado.
+- **Claro:** la capa es blanca al 18 % y el dorado es más oscuro para mantener el contraste.
+- La apariencia se aplica a toda la app con `NSApplication.shared.appearance`, y los colores de `Theme` se adaptan solos.
+
+## Cómo agregar una funcionalidad
+
+1. La lógica pura (cálculos, formato, clasificación) va en `Core/` y lleva tests en `Tests/`.
+2. Si necesita leer algo periódicamente, se suma a `SensorReader.sample(full:)`. **No se crea otro timer:** todo comparte el mismo ciclo.
+3. La vista va en `UI/` y reutiliza `GlassCard`, `ValueRow`, etc.
+4. Un commit por funcionalidad.

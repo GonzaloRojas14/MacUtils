@@ -11,6 +11,10 @@ La regla principal del proyecto: **el menor código posible para leer sensores y
 | `Core/UsageReader.swift` | Uso de CPU/GPU, carga y espacio (solo panel abierto) | principal |
 | `Core/SystemMonitor.swift` | Decidir **cuándo** leer y publicar el resultado | principal |
 | `Core/Readings.swift` | Datos inmutables + formato de texto | — |
+| `Core/ScreenLock.swift` | Avisar si la pantalla está bloqueada o apagada | principal |
+| `Clipboard/ClipboardHistory.swift` | Revisar el portapapeles y guardar los últimos 50 | principal |
+| `Clipboard/ClipboardPicker.swift` | Panel flotante, teclado y pegado | principal |
+| `Clipboard/GlobalHotKey.swift` | Atajo global | principal |
 | `UI/*` | Mostrar | principal |
 
 ## Decisiones
@@ -32,6 +36,15 @@ Escucha `screensDidSleep`, `sessionDidResignActive` y `com.apple.screenIsLocked`
 ### Redibujar solo cuando cambia
 `SystemMonitor` es `@Observable`. La barra lee solo `menuBarText`, que se asigna **únicamente si el texto cambió**. Con eso SwiftUI no redibuja la barra cuando la temperatura varía 0.1° y el número redondeado sigue igual. `readings` (lo que usa el panel) solo se actualiza con el panel abierto.
 
+### Portapapeles: preguntar cada 1 s
+macOS no tiene un aviso de "cambió el portapapeles". La única forma confiable es comparar `NSPasteboard.changeCount` (un entero) periódicamente. Cada 1 s con 0.5 s de margen es el punto medio: no se pierden copias (salvo dos en menos de un segundo) y el costo es solo el despertar. Escuchar ⌘C con un monitor global de teclado no sirve: no ve "Copiar" desde menús y pide permiso de monitoreo de entrada.
+
+### Panel que no activa la app
+El selector es un `NSPanel` con `.nonactivatingPanel`: recibe el teclado (buscador, flechas) pero la app de atrás sigue siendo la activa. Así, al elegir, se cierra el panel y el ⌘V simulado (`CGEvent`) va directo a esa app, sin tener que reactivarla. Las teclas de navegación se interceptan en `sendEvent` del panel, antes de que lleguen al buscador.
+
+### Atajo global sin permisos
+`RegisterEventHotKey` (Carbon) es lo que usa macOS para atajos globales: solo avisa cuando se aprieta esa combinación. No necesita el permiso de monitoreo de entrada ni de Accesibilidad. El único permiso opcional es Accesibilidad, para simular ⌘V.
+
 ### C para el SMC, Swift para el resto
 El driver exige una estructura de 80 bytes con un layout exacto. En C es directo y se verifica al compilar (`_Static_assert`). El resto es Swift moderno.
 
@@ -51,6 +64,7 @@ Solo frameworks de Apple: IOKit, SwiftUI, AppKit y ServiceManagement (para "abri
 ## Cómo agregar una funcionalidad
 
 1. La lógica pura (cálculos, formato, clasificación) va en `Core/` y lleva tests en `Tests/`.
-2. Si necesita leer algo periódicamente, se suma a `SensorReader.sample(full:)`. **No se crea otro timer:** todo comparte el mismo ciclo.
-3. La vista va en `UI/` y reutiliza `GlassCard`, `ValueRow`, etc.
-4. Un commit por funcionalidad.
+2. Si necesita leer algo periódicamente, se suma a `SensorReader.sample(full:)`. **No se crea otro timer:** todo comparte el mismo ciclo. (Única excepción: el portapapeles, que necesita revisar cada 1 s aunque el panel esté cerrado.)
+3. Si tiene que frenarse con la pantalla bloqueada, usa `ScreenLock.observe`.
+4. La vista va en `UI/` y reutiliza `GlassCard`, `ValueRow`, etc.
+5. Un commit por funcionalidad.

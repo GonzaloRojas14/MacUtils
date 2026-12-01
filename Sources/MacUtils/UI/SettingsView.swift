@@ -61,7 +61,7 @@ struct SettingsView: View {
                             ForEach(DesktopShortcut.allCases) { Text($0.title).tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        Text("Corre todas las ventanas a los costados (como Mission Control) y, con el mismo atajo, las vuelve a su lugar.")
+                        Text("Minimiza todas las ventanas y deja el escritorio al frente; con el mismo atajo vuelven. Usa el permiso de Accesibilidad (el mismo del pegado automático).")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                             .fixedSize(horizontal: false, vertical: true)

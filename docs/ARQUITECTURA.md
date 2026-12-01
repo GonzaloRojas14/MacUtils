@@ -66,7 +66,10 @@ La "Capacidad máxima" de macOS no coincide con mAh actuales / mAh de fábrica y
 No hay escaneos en segundo plano: el análisis corre con `Task.detached(priority: .utility)` solo al tocar **Analizar**. Cada elemento se mide y se borra por separado, así lo que falla (permisos, en uso) se saltea sin frenar el resto. Las cachés de Apple (`com.apple.*`) no se tocan.
 
 ### Mostrar el escritorio
-Primero se probó ocultar todas las apps (`NSRunningApplication.hide()`), pero macOS le pasa el foco a otra app y esa se vuelve a mostrar, y una app de barra de menú no puede quedarse con el foco desde un atajo global (activación cooperativa de macOS 14+). La solución es pedirle al Dock su propia función "Mostrar escritorio" con `CoreDockSendNotification("com.apple.showdesktop.awake")`, que alterna sola. Es privada, así que se carga con `dlsym`: si no existe, no hace nada.
+Se probaron tres caminos:
+1. **Ocultar las apps** (`NSRunningApplication.hide()`): macOS le pasa el foco a otra app y esa se vuelve a mostrar. Una app de barra de menú tampoco puede quedarse con el foco desde un atajo global (activación cooperativa de macOS 14+).
+2. **El "Mostrar escritorio" nativo** (`CoreDockSendNotification`): corre las ventanas, pero el escritorio no queda activo y vuelven al tocar algo. Incómodo para trabajar.
+3. **Minimizar con Accesibilidad** (el elegido): para cada app, `AXWindows` y `AXMinimized = true` en las ventanas `AXStandardWindow`; después se activa Finder. Se guarda la lista de ventanas para devolver solo esas, y la app que estaba al frente. Cada app tiene un timeout de 0.3 s para que una colgada no frene al resto.
 
 ### Varios atajos globales
 `GlobalHotKey` registra cada atajo con un id (`Slot`) y un solo manejador de Carbon reparte el evento según el id.

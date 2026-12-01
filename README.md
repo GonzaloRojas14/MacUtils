@@ -13,7 +13,7 @@ Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dora
 | Atajo | Qué hace |
 |---|---|
 | **⇧⌘V** | Historial del portapapeles: elegís qué pegar entre lo último que copiaste |
-| **⌃⌥D** | Mostrar el escritorio: corre todas las ventanas a los costados; otra vez, las vuelve |
+| **⌃⌥D** | Mostrar el escritorio: minimiza todas las ventanas y deja el escritorio al frente; otra vez, las vuelve |
 
 Los dos atajos se pueden cambiar o apagar en Ajustes.
 
@@ -127,7 +127,7 @@ Todos son opcionales: si no das alguno, solo esa función queda limitada.
 
 | Permiso | Para qué | Si no lo das |
 |---|---|---|
-| **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial | El ítem queda copiado y pegás con `⌘V` |
+| **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial, y minimizar las ventanas para mostrar el escritorio | El ítem queda copiado y pegás con `⌘V`; el atajo del escritorio pide el permiso |
 | **Grabación de audio del sistema** | Bajar o silenciar el audio de cada app. macOS llama así a interceptar audio; **no se graba ni se guarda nada** | La pestaña Sonido no puede cambiar volúmenes |
 | **Escritorio, Documentos y Descargas** | Que la limpieza busque instaladores y dependencias de proyectos | Esas categorías no aparecen |
 
@@ -237,8 +237,8 @@ Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de
 **Después de reinstalar, el pegado automático o el volumen dejaron de andar.**
 Es la firma "ad hoc": cada compilación es otra firma para macOS. Volvé a dar el permiso (Ajustes del sistema → Privacidad y seguridad).
 
-**¿"Mostrar escritorio" minimiza las ventanas?**
-No: usa la función nativa de macOS (la de Mission Control), que corre las ventanas a los costados con animación y las vuelve a su lugar con el mismo atajo. Es más rápido que minimizar, no llena el Dock y no necesita permisos. Se le pide al Dock con `CoreDockSendNotification`, una función privada de macOS que usan muchas utilidades; si algún día desaparece, el atajo deja de hacer algo, pero la app sigue funcionando.
+**¿Cómo funciona "Mostrar escritorio"?**
+Minimiza al Dock todas las ventanas normales (no paletas ni diálogos) y activa el Finder, así el escritorio queda al frente y se puede usar. Con el mismo atajo vuelven solo las ventanas que se minimizaron, y se reactiva la app que estaba al frente. Necesita el permiso de **Accesibilidad**; sin él, el atajo te lo pide. Se descartaron el "Mostrar escritorio" nativo de macOS (el escritorio no queda activo y las ventanas vuelven al tocar algo) y ocultar las apps (macOS le pasa el foco a otra y la vuelve a mostrar).
 
 **¿Por qué no controla ventiladores?**
 Se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador.

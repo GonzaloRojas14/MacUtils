@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 — 2026-12-01
+
+- "Mostrar escritorio" (⌃⌥D) ahora minimiza todas las ventanas y deja el escritorio al frente y activo; con el mismo atajo vuelven, con la misma app al frente. El "Mostrar escritorio" nativo de la 0.3.1 no dejaba usar el escritorio. Usa el permiso de Accesibilidad.
+
 ## 0.3.1 — 2026-12-01
 
 - Atajo global **⌃⌥D** para mostrar el escritorio (la función nativa de Mission Control) y volver con el mismo atajo. Se puede cambiar a ⌃⌥⌘D o ⇧⌘D, o apagar, en Ajustes.

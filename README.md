@@ -34,6 +34,7 @@ Los dos atajos se pueden cambiar o apagar en Ajustes.
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Desarrollo](#desarrollo)
 - [Preguntas frecuentes](#preguntas-frecuentes)
+- [Autor](#autor)
 - [Licencia](#licencia)
 
 ---
@@ -251,6 +252,10 @@ macOS numera primero los de eficiencia, y la cantidad la da `sysctl hw.perflevel
 
 **¿Por qué no está en la App Store?**
 Las apps de la App Store corren en un entorno aislado (sandbox) que no permite leer el SMC ni interceptar audio de otras apps.
+
+## Autor
+
+Hecho por **Gonzalo Rojas** · Instagram [@gonza._007](https://instagram.com/gonza._007) · GitHub [@GonzaloRojas14](https://github.com/GonzaloRojas14)
 
 ## Licencia
 

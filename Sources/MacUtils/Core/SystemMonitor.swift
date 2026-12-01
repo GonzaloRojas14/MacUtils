@@ -6,7 +6,8 @@ import Observation
 /// Para gastar lo mínimo:
 /// - Panel cerrado: cada 5 s lee solo consumo + CPU y actualiza el texto de la
 ///   barra únicamente si cambió.
-/// - Panel abierto: cada 3 s lee todo, incluido el uso de cada componente.
+/// - Popup abierto: cada 3 s. Solo la pestaña Monitor lee todos los sensores
+///   y el uso de cada componente.
 /// - Pantalla apagada o bloqueada: no lee nada.
 /// - `tolerance` del 20 % para que macOS agrupe este despertar con otros.
 ///
@@ -18,9 +19,12 @@ final class SystemMonitor {
     private(set) var readings = Readings()
     private(set) var menuBarText = "—"
 
-    var panelVisible = false {
-        didSet { if panelVisible != oldValue { schedule() } }
+    /// Pestaña que se está mirando, o nil con el popup cerrado.
+    var visibleTab: PanelTab? {
+        didSet { if visibleTab != oldValue { schedule() } }
     }
+
+    private var panelVisible: Bool { visibleTab != nil }
 
     @ObservationIgnored private let reader = try? SensorReader()
     @ObservationIgnored private let usageReader = UsageReader()
@@ -52,14 +56,15 @@ final class SystemMonitor {
 
     private func tick() {
         guard let reader else { return }
-        var new = reader.sample(full: panelVisible)
-        if panelVisible {
+        let onMonitor = visibleTab == .monitor
+        var new = reader.sample(full: onMonitor)
+        if onMonitor {
             new.usage = usageReader.sample()
         } else {
             usageReader.recordCPUTicks() // así al abrir el panel el uso de CPU ya tiene base
         }
         let text = Format.menuBar(new)
         if text != menuBarText { menuBarText = text }
-        if panelVisible, new != readings { readings = new }
+        if onMonitor, new != readings { readings = new }
     }
 }

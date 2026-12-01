@@ -1,33 +1,33 @@
 import SwiftUI
 
-/// El panel que se abre al hacer clic en la barra de menú.
+/// El popup que se abre al hacer clic en la barra de menú.
 struct PanelView: View {
     let monitor: SystemMonitor
     let clipboard: ClipboardPicker
     @Bindable var settings: AppSettings
-    @State private var showingSettings = false
+    @State private var tab = PanelTab.monitor
 
     var body: some View {
         VStack(spacing: 12) {
             header
-            if showingSettings {
-                SettingsView(settings: settings, clipboard: clipboard)
-                    .transition(.blurReplace)
-            } else {
-                dashboard
-                    .transition(.blurReplace)
+            TabBar(selection: $tab)
+            Group {
+                switch tab {
+                case .monitor: MonitorView(monitor: monitor)
+                case .settings: SettingsView(settings: settings, clipboard: clipboard)
+                }
             }
+            .transition(.blurReplace)
             footer
         }
         .padding(14)
         .frame(width: 340)
         .background(Theme.backdrop)
         .tint(Theme.gold)
-        .onAppear { monitor.panelVisible = true }
-        .onDisappear { monitor.panelVisible = false }
+        .onAppear { monitor.visibleTab = tab }
+        .onChange(of: tab) { monitor.visibleTab = tab }
+        .onDisappear { monitor.visibleTab = nil }
     }
-
-    private var readings: Readings { monitor.readings }
 
     private var header: some View {
         HStack {
@@ -36,76 +36,29 @@ struct PanelView: View {
             Text("MacUtils")
                 .font(.headline)
             Spacer()
-            StatusPill(charging: readings.isCharging, hasData: readings.systemWatts != nil)
+            StatusPill(charging: monitor.readings.isCharging, hasData: monitor.readings.systemWatts != nil)
         }
         .padding(.horizontal, 4)
     }
 
-    private var dashboard: some View {
-        VStack(spacing: 12) {
-            GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 10) {
-                    HeroTile(symbol: "bolt.fill",
-                             value: Format.watts(readings.systemWatts),
-                             caption: "Consumo del sistema",
-                             tint: Theme.gold)
-                    HeroTile(symbol: "thermometer.medium",
-                             value: Format.temperature(readings.cpuAverage),
-                             caption: "CPU promedio",
-                             tint: readings.cpuAverage.map(Theme.heat) ?? Theme.cool)
-                }
-            }
-
-            GlassCard(title: "Componentes", symbol: "thermometer.variable") {
-                let groups = SensorGroup.allCases.filter { readings.groups[$0] != nil }
-                if groups.isEmpty {
-                    Text("Leyendo sensores…")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                } else {
-                    VStack(spacing: 12) {
-                        ForEach(groups, id: \.self) { group in
-                            ComponentRow(group: group,
-                                         stats: readings.groups[group]!,
-                                         usage: readings.usage[group])
-                        }
-                    }
-                }
-            }
-
-            GlassCard(title: "Energía", symbol: "bolt.horizontal") {
-                VStack(spacing: 8) {
-                    ValueRow(title: "Sistema", value: Format.watts(readings.systemWatts), symbol: "laptopcomputer")
-                    ValueRow(title: "Cargador",
-                             value: readings.isCharging ? Format.watts(readings.chargerWatts) : "Desconectado",
-                             symbol: "powerplug")
-                }
-            }
-        }
-        .animation(.smooth, value: readings)
-    }
-
     private var footer: some View {
         HStack {
-            Button {
-                withAnimation(.smooth) { showingSettings.toggle() }
-            } label: {
-                Label(showingSettings ? "Listo" : "Ajustes",
-                      systemImage: showingSettings ? "checkmark" : "gearshape")
-            }
-            .buttonStyle(.glass)
-
+            Text("v\(settings.version)")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
             Spacer()
-
             Button {
                 NSApplication.shared.terminate(nil)
             } label: {
                 Label("Salir", systemImage: "power")
+                    .font(.callout)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .capsule)
             .keyboardShortcut("q")
         }
-        .controlSize(.regular)
     }
 }
 

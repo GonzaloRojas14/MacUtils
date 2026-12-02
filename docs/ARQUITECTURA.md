@@ -18,6 +18,9 @@ La regla principal del proyecto: **el menor código posible, gastando lo mínimo
 | `Clipboard/GlobalHotKey.swift` | Atajo global | principal |
 | `Audio/AudioMixer.swift` | Volumen y silencio por app | principal (el audio, en su hilo) |
 | `Cleaner/DiskCleaner.swift` | Analizar y borrar | en segundo plano, a pedido |
+| `Reminders/RemindersStore.swift` | Tareas de Recordatorios (EventKit) | principal (EventKit busca en su hilo) |
+| `Reminders/DesktopWidget.swift` | Widget de tareas en el escritorio | principal |
+| `Reminders/QuickTask.swift` | Tarea rápida (⌃⌥R) y lectura de fechas | principal |
 | `UI/*` | Mostrar | principal |
 
 ## Decisiones
@@ -65,6 +68,12 @@ La "Capacidad máxima" de macOS no coincide con mAh actuales / mAh de fábrica y
 ### Limpieza a pedido
 No hay escaneos en segundo plano: el análisis corre con `Task.detached(priority: .utility)` solo al tocar **Analizar**. Cada elemento se mide y se borra por separado, así lo que falla (permisos, en uso) se saltea sin frenar el resto. Las cachés de Apple (`com.apple.*`) no se tocan.
 
+### Tareas: Recordatorios de Apple
+- **EventKit en vez de una lista propia:** sincroniza con el iPhone, sirve con Siri y macOS manda los avisos (`EKAlarm` con la hora), así que no hace falta programar notificaciones ni sincronización.
+- **Sin sondeo:** se relee solo con `EKEventStoreChanged`. EventKit busca en su propio hilo; ahí mismo se convierten los `EKReminder` en valores simples (`TaskItem`) y se publican en el hilo principal. Para tildar se busca el recordatorio por id.
+- **Widget propio, no WidgetKit:** un widget oficial obligaría a pasar el proyecto a Xcode, con una extensión aparte, App Groups y firma con perfil. En cambio, es un `NSPanel` en el nivel `desktopIconWindow + 1` (detrás de todas las ventanas), `canJoinAllSpaces` y `stationary`, que puede tomar el teclado sin activar la app. Se dimensiona con `preferredContentSize` y guarda su posición con `setFrameAutosaveName`; si quedó fuera de las pantallas, vuelve a la esquina.
+- **Fechas en palabras:** `NSDataDetector` entiende español ("mañana a las 9", "el viernes 18:30", "10/12"). Si solo se dice el día, el detector inventa las 12:00: eso se guarda como tarea de todo el día, sin aviso.
+
 ### Minimizar todo
 Se probaron tres caminos:
 1. **Ocultar las apps** (`NSRunningApplication.hide()`): macOS le pasa el foco a otra app y esa se vuelve a mostrar. Una app de barra de menú tampoco puede quedarse con el foco desde un atajo global (activación cooperativa de macOS 14+).
@@ -72,7 +81,7 @@ Se probaron tres caminos:
 3. **Minimizar con Accesibilidad** (el elegido): para cada app, `AXWindows` y `AXMinimized = true` en las ventanas `AXStandardWindow`; después se activa Finder. Cada app tiene un timeout de 0.3 s para que una colgada no frene al resto. Solo minimiza: una primera versión volvía a abrir las ventanas con el mismo atajo, pero molestaba (con una sola ventana abierta, el atajo traía todo de vuelta en vez de minimizarla).
 
 ### Varios atajos globales
-`GlobalHotKey` registra cada atajo con un id (`Slot`) y un solo manejador de Carbon reparte el evento según el id.
+`GlobalHotKey` registra cada atajo con un id (`Slot`: portapapeles, minimizar todo, tarea rápida) y un solo manejador de Carbon reparte el evento según el id.
 
 ### C para el SMC, Swift para el resto
 El driver exige una estructura de 80 bytes con un layout exacto. En C es directo y se verifica al compilar (`_Static_assert`). El resto es Swift moderno.

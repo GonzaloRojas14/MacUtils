@@ -1,6 +1,6 @@
 # MacUtils
 
-**Monitor del sistema, apps, volumen por app, limpieza de disco e historial del portapapeles en un solo ícono de la barra de menú. Nativa, liviana y con diseño Liquid Glass.**
+**Monitor del sistema, apps, volumen por app, tareas con widget de escritorio, limpieza de disco e historial del portapapeles en un solo ícono de la barra de menú. Nativa, liviana y con diseño Liquid Glass.**
 
 La barra de menú muestra cuántos watts consume tu Mac y a qué temperatura está la CPU:
 
@@ -8,14 +8,15 @@ La barra de menú muestra cuántos watts consume tu Mac y a qué temperatura est
 12.3W · 41°
 ```
 
-Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con cinco pestañas. Todo pasa en ese popup, sin ventanas aparte. Además, desde cualquier app:
+Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dorado, o en claro) con seis pestañas. Todo pasa en ese popup, sin ventanas aparte (salvo el widget de tareas, que vive en el escritorio). Además, desde cualquier app:
 
 | Atajo | Qué hace |
 |---|---|
 | **⇧⌘V** | Historial del portapapeles: elegís qué pegar entre lo último que copiaste |
 | **⌃⌥D** | Minimizar todo: manda todas las ventanas al Dock y deja el escritorio al frente |
+| **⌃⌥R** | Tarea rápida: escribís "Entregar TP mañana a las 9" y queda anotada con aviso |
 
-Los dos atajos se pueden cambiar o apagar en Ajustes.
+Los atajos se pueden cambiar o apagar en Ajustes.
 
 > Nació para reemplazar a Macs Fan Control y WattSec en una MacBook Air M5 usando menos recursos que las dos juntas, y fue sumando utilidades sin perder eso: con el popup cerrado gasta lo mismo que la primera versión.
 
@@ -59,6 +60,13 @@ Las apps abiertas ordenadas por **uso de CPU**, con su **memoria**. Cada app sum
 ### 🔊 Sonido
 **Volumen y silencio por app.** Para cada app que usa audio (con un indicador si está sonando), hay un control deslizante y un botón para silenciarla. El volumen elegido se mantiene si la app se cierra y vuelve a abrir, hasta que salgas de MacUtils, y se adapta solo si cambiás de salida (por ejemplo, al conectar auriculares).
 
+### ✅ Tareas
+Tus **Recordatorios de Apple** dentro de MacUtils: se sincronizan con el iPhone por iCloud, sirven con Siri y macOS manda los avisos a la hora.
+- **Agregar y tildar**, con **fecha y hora de aviso** opcional (la campanita).
+- **Varias listas:** elegís cuáles ver (Facultad, Personal…) y en cuál se agregan las nuevas.
+- **Widget en el escritorio:** un panel de vidrio con tus tareas, detrás de las ventanas y en todos los escritorios. Se arrastra desde el fondo y recuerda dónde lo dejaste.
+- **Tarea rápida (⌃⌥R):** desde cualquier app, escribís la tarea con la fecha en palabras ("parcial el viernes 18:30", "pagar la luz mañana") y MacUtils la entiende. Si solo decís el día, queda como tarea de todo el día.
+
 ### 🧹 Limpieza
 Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y confirmás. **Nunca borra sin confirmar** y solo analiza cuando lo pedís.
 
@@ -71,7 +79,7 @@ Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y
 | Dependencias de proyectos | `node_modules`, `.next`, `.vscode-test` en Escritorio, Documentos, Developer y Projects | se borran: se recuperan con `npm install` | ❌ |
 
 ### ⚙️ Ajustes
-Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático), atajo para minimizar todo (`⌃⌥D`, `⌃⌥⌘D` o `⇧⌘D`) y abrir al iniciar sesión.
+Apariencia (oscuro, claro o sistema), tareas (widget y atajo), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático), atajo para minimizar todo (`⌃⌥D`, `⌃⌥⌘D` o `⇧⌘D`) y abrir al iniciar sesión.
 
 ## Historial del portapapeles
 
@@ -115,6 +123,7 @@ La regla general: **cada cosa se lee solo cuando se está mirando.**
 | CPU y memoria por app | solo con la pestaña **Apps** abierta, cada 3 s (~1 ms) |
 | Apps con audio | solo con la pestaña **Sonido** abierta, o por eventos si cambiaste algún volumen |
 | Volumen por app | procesa solo el audio de las apps bajadas o silenciadas, y solo mientras lo estén; al 100 % no hay nada activo |
+| Tareas y widget | por eventos: se relee solo cuando macOS avisa que cambió un recordatorio (acá, en el iPhone o con Siri) |
 | Limpieza | solo al tocar **Analizar**, fuera del hilo principal |
 | Portapapeles | compara un número (`changeCount`) cada 1 s; lee el contenido solo si cambió |
 | Salud de la batería según macOS | una vez al abrir la app (~60 ms, en segundo plano) |
@@ -130,6 +139,7 @@ Todos son opcionales: si no das alguno, solo esa función queda limitada.
 |---|---|---|
 | **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial, y minimizar todas las ventanas con el atajo | El ítem queda copiado y pegás con `⌘V`; el atajo del escritorio pide el permiso |
 | **Grabación de audio del sistema** | Bajar o silenciar el audio de cada app. macOS llama así a interceptar audio; **no se graba ni se guarda nada** | La pestaña Sonido no puede cambiar volúmenes |
+| **Recordatorios** | Mostrar, agregar y tildar tus tareas (pestaña Tareas, widget y ⌃⌥R) | Las tareas no se muestran |
 | **Escritorio, Documentos y Descargas** | Que la limpieza busque instaladores y dependencias de proyectos | Esas categorías no aparecen |
 
 Leer los sensores **no** necesita permisos ni administrador, y MacUtils **nunca escribe** en el SMC.
@@ -215,9 +225,10 @@ MacUtils/
 │       │   └── ScreenLock.swift       Pausa con la pantalla bloqueada
 │       ├── Audio/AudioMixer.swift     Volumen y silencio por app (process taps)
 │       ├── Cleaner/DiskCleaner.swift  Análisis y borrado
+│       ├── Reminders/                 Tareas (EventKit), widget de escritorio y tarea rápida
 │       ├── Clipboard/                 Historial, panel flotante y atajo global
 │       └── UI/                        Popup, pestañas y componentes de vidrio
-├── Tests/MacUtilsTests/               18 tests: sensores, formatos, historial, portapapeles, limpieza, audio
+├── Tests/MacUtilsTests/               23 tests: sensores, formatos, historial, portapapeles, limpieza, audio, tareas
 ├── Resources/Info.plist               App de barra de menú (sin ícono en el Dock)
 ├── scripts/build-app.sh               Compila y arma la .app (--install la instala)
 └── docs/                              Documentación técnica

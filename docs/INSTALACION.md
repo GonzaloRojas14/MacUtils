@@ -34,6 +34,7 @@ Listo: vas a ver los números en la barra de menú, por ejemplo `6.0W · 36°`. 
 |---|---|---|
 | **Accessibility** (*Accesibilidad*) | Pegar solo al elegir del historial del portapapeles, y minimizar todas las ventanas con el atajo | Ver abajo |
 | **System Audio Recording** (*Grabación de audio del sistema*) | Bajar o silenciar el volumen de cada app. macOS lo llama así, pero **no se graba ni se guarda nada**: solo se cambia el volumen | Aparece la primera vez que movés un volumen en la pestaña Sonido: tocá **Allow** (*Permitir*) |
+| **Reminders** (*Recordatorios*) | Mostrar, agregar y tildar tus tareas (pestaña Tareas, widget del escritorio y ⌃⌥R) | Aparece al tocar **Conectar con Recordatorios**: tocá **Allow** (*Permitir*) |
 | **Desktop, Documents, Downloads** (*Escritorio, Documentos, Descargas*) | Que la pestaña Limpieza encuentre instaladores viejos y carpetas `node_modules` | Aparece al tocar **Analizar**: tocá **Allow** (*Permitir*) en cada uno |
 
 Leer temperaturas, consumo, RAM, batería y red **no necesita ningún permiso**.
@@ -50,7 +51,7 @@ Si MacUtils no aparece en la lista: tocá **+** abajo, elegí **Applications →
 
 ### Revisar o quitar permisos
 
-Todo está en **System Settings → Privacy & Security** (*Ajustes del Sistema → Privacidad y seguridad*), en **Accessibility**, **Screen & System Audio Recording** y **Files & Folders** (*Accesibilidad*, *Grabación de pantalla y audio del sistema*, *Archivos y carpetas*).
+Todo está en **System Settings → Privacy & Security** (*Ajustes del Sistema → Privacidad y seguridad*), en **Accessibility**, **Screen & System Audio Recording**, **Reminders** y **Files & Folders** (*Accesibilidad*, *Grabación de pantalla y audio del sistema*, *Recordatorios*, *Archivos y carpetas*).
 
 ## 4. Atajos
 
@@ -58,6 +59,7 @@ Todo está en **System Settings → Privacy & Security** (*Ajustes del Sistema �
 |---|---|
 | `⇧⌘V` | Historial del portapapeles |
 | `⌃⌥D` | Minimizar todas las ventanas y dejar el escritorio al frente |
+| `⌃⌥R` | Anotar una tarea rápida (podés escribir la fecha: "mañana a las 9") |
 
 Se pueden cambiar o apagar en la pestaña **Ajustes**.
 

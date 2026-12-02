@@ -15,9 +15,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.3.4</string>
+	<string>0.4.0</string>
 	<key>CFBundleVersion</key>
-	<string>7</string>
+	<string>8</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -26,11 +26,11 @@
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>MacUtils intercepta el audio de cada app solo para bajarle el volumen o silenciarla. No graba ni guarda nada.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Gonzalo Rojas · Licencia MIT</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>MacUtils muestra tus Recordatorios en el popup y en el widget del escritorio, y te deja agregarlos y marcarlos como hechos.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>MacUtils muestra tus Recordatorios en el popup y en el widget del escritorio, y te deja agregarlos y marcarlos como hechos.</string>
-	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Gonzalo Rojas · Licencia MIT</string>
 </dict>
 </plist>

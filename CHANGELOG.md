@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-01
+
+- **Tareas** con Recordatorios de Apple: pestaña nueva para agregar, tildar y ponerles fecha y hora de aviso, y elegir qué listas ver. Se sincronizan con el iPhone y macOS avisa a la hora.
+- **Widget de tareas en el escritorio:** panel de vidrio detrás de las ventanas, en todos los escritorios, arrastrable.
+- **Tarea rápida (⌃⌥R):** desde cualquier app, con la fecha escrita en palabras ("Entregar TP mañana a las 9").
+
 ## 0.3.4 — 2026-12-01
 
 - **Arreglo:** silenciar una app en la pestaña Sonido no la silenciaba (seguía sonando al máximo). Ahora silenciar es volumen 0 por el mismo camino que bajar el volumen, que sí funciona.

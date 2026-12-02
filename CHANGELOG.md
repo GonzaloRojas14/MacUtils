@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 — 2026-12-01
+
+- **Arreglo:** silenciar una app en la pestaña Sonido no la silenciaba (seguía sonando al máximo). Ahora silenciar es volumen 0 por el mismo camino que bajar el volumen, que sí funciona.
+
 ## 0.3.3 — 2026-12-01
 
 - **`.dmg` para instalar sin compilar**, publicado en GitHub Releases, y [guía de instalación y permisos](docs/INSTALACION.md).

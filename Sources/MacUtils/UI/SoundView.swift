@@ -19,7 +19,7 @@ struct SoundView: View {
                     }
                 }
             }
-            Text("Solo gasta mientras alguna app tiene el volumen bajado. Al salir de MacUtils, todo vuelve a la normalidad.")
+            Text("Solo gasta mientras alguna app está bajada o silenciada. Al salir de MacUtils, todo vuelve a la normalidad.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)

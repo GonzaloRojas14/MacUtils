@@ -114,7 +114,7 @@ La regla general: **cada cosa se lee solo cuando se está mirando.**
 | Todos los sensores, RAM, red y batería | solo con la pestaña **Monitor** abierta, cada 3 s |
 | CPU y memoria por app | solo con la pestaña **Apps** abierta, cada 3 s (~1 ms) |
 | Apps con audio | solo con la pestaña **Sonido** abierta, o por eventos si cambiaste algún volumen |
-| Volumen por app | silenciar no procesa audio; bajar el volumen procesa solo el audio de esa app y solo mientras esté entre 1 % y 99 % |
+| Volumen por app | procesa solo el audio de las apps bajadas o silenciadas, y solo mientras lo estén; al 100 % no hay nada activo |
 | Limpieza | solo al tocar **Analizar**, fuera del hilo principal |
 | Portapapeles | compara un número (`changeCount`) cada 1 s; lee el contenido solo si cambió |
 | Salud de la batería según macOS | una vez al abrir la app (~60 ms, en segundo plano) |
@@ -240,8 +240,8 @@ swift run MacUtils --dump          # prueba la lectura de datos
 **¿Por qué la salud de la batería dice 98 % y los mAh dan 95 %?**
 macOS calcula su "Capacidad máxima" con una fórmula propia que no publica. MacUtils muestra ese mismo número (lo lee de `system_profiler`, una vez al abrir) y al lado los mAh reales: lo que carga hoy sobre lo que cargaba de fábrica.
 
-**Bajé el volumen de una app y gasta un poco más de batería.**
-Para bajar el volumen, MacUtils tiene que procesar el audio de esa app mientras siga entre 1 % y 99 %. Silenciar (o volver al 100 %) no procesa nada.
+**Bajé el volumen de una app (o la silencié) y gasta un poco más de batería.**
+Para bajarla o silenciarla, MacUtils tiene que procesar el audio de esa app mientras siga así. Al volver al 100 % no queda nada activo.
 
 **¿El volumen por app funciona con cualquier salida?**
 Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de audio de muchos canales, el audio de la app sale solo por los primeros dos.

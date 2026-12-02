@@ -16,12 +16,13 @@ struct AudioApp: Identifiable, Equatable {
 
 /// Volumen y silencio por app con los "process taps" de Core Audio (macOS 14.2+).
 ///
-/// - Silenciar: un tap en modo `.muted` sobre los procesos de la app. No
-///   procesa audio: no gasta nada.
-/// - Bajar el volumen: un tap `.mutedWhenTapped` silencia el original y un
-///   dispositivo agregado lo vuelve a reproducir multiplicado por el volumen.
-///   Solo corre mientras esa app tenga entre 1 % y 99 %.
-/// - Al 100 % no hay nada activo. Al salir de MacUtils, macOS deshace todo.
+/// Un tap `.mutedWhenTapped` silencia el audio original de la app y un
+/// dispositivo agregado lo vuelve a reproducir multiplicado por el volumen.
+/// Silenciar es volumen 0. Solo corre para apps bajadas o silenciadas; al
+/// 100 % no hay nada activo. Al salir de MacUtils, macOS deshace todo.
+///
+/// (Un tap `.muted` sin conectar a nada sería más barato para silenciar, pero
+/// en la práctica no silencia: macOS solo lo aplica si el tap está en uso.)
 ///
 /// Pide el permiso de "grabación de audio del sistema": es como macOS llama a
 /// interceptar audio. No se graba ni se guarda nada.
@@ -88,17 +89,15 @@ final class AudioMixer {
 
         // Ajustar los taps a lo elegido.
         for app in apps {
-            let mode = AppTap.Mode(volume: app.volume, muted: app.muted)
-            if mode == nil {
-                taps[app.id] = nil
-            } else if let tap = taps[app.id], tap.processes == app.processes, tap.mode == mode, !rebuildAll {
+            guard let gain = AppTap.gain(volume: app.volume, muted: app.muted) else {
+                taps[app.id] = nil // 100 %: nada activo
                 continue
-            } else if let tap = taps[app.id], tap.processes == app.processes, !rebuildAll,
-                      case .volume = tap.mode, case .volume(let volume) = mode {
-                tap.setVolume(volume) // mismo tap, solo cambia el número
+            }
+            if let tap = taps[app.id], tap.processes == app.processes, !rebuildAll {
+                tap.setGain(gain) // mismo tap, solo cambia el número (también para silenciar)
             } else {
                 taps[app.id] = nil // destruir el anterior antes de crear el nuevo
-                taps[app.id] = AppTap(processes: app.processes, mode: mode!)
+                taps[app.id] = AppTap(processes: app.processes, gain: gain)
             }
         }
         let active = Set(apps.map(\.id))
@@ -129,20 +128,14 @@ final class AudioMixer {
 
 /// El tap de una app. Al liberarse, deshace todo y el audio vuelve a la normalidad.
 final class AppTap {
-    enum Mode: Equatable {
-        case mute
-        case volume(Float)
-
-        /// nil = 100 % sin silencio: no hace falta tap.
-        init?(volume: Float, muted: Bool) {
-            if muted || volume <= 0.005 { self = .mute }
-            else if volume < 0.995 { self = .volume(volume) }
-            else { return nil }
-        }
+    /// Multiplicador del audio: 0 = silencio. nil = 100 % sin silencio, no
+    /// hace falta tap.
+    static func gain(volume: Float, muted: Bool) -> Float? {
+        if muted || volume <= 0.005 { return 0 }
+        return volume < 0.995 ? volume : nil
     }
 
     let processes: [AudioObjectID]
-    let mode: Mode
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var deviceID = AudioObjectID(kAudioObjectUnknown)
     private var procID: AudioDeviceIOProcID?
@@ -150,24 +143,18 @@ final class AppTap {
     /// para un Float (en el peor caso, un buffer usa el valor anterior).
     private let gain = UnsafeMutablePointer<Float>.allocate(capacity: 1)
 
-    init?(processes: [AudioObjectID], mode: Mode) {
+    init?(processes: [AudioObjectID], gain: Float) {
         self.processes = processes
-        self.mode = mode
+        self.gain.pointee = gain
         let description = CATapDescription(stereoMixdownOfProcesses: processes)
         description.isPrivate = true
-        switch mode {
-        case .mute:
-            description.muteBehavior = CATapMuteBehavior.muted
-        case .volume(let volume):
-            description.muteBehavior = CATapMuteBehavior.mutedWhenTapped
-            gain.pointee = volume
-        }
-        guard AudioHardwareCreateProcessTap(description, &tapID) == noErr else { return nil }
-        if case .volume = mode, !startPlayback(tapUID: description.uuid.uuidString) { return nil }
+        description.muteBehavior = CATapMuteBehavior.mutedWhenTapped
+        guard AudioHardwareCreateProcessTap(description, &tapID) == noErr,
+              startPlayback(tapUID: description.uuid.uuidString) else { return nil }
     }
 
-    func setVolume(_ volume: Float) {
-        gain.pointee = volume
+    func setGain(_ gain: Float) {
+        self.gain.pointee = gain
     }
 
     /// Dispositivo agregado = salida actual + el tap. El bloque de audio copia

@@ -54,8 +54,8 @@ El selector es un `NSPanel` con `.nonactivatingPanel`: recibe el teclado (buscad
 
 ### Sonido: process taps
 Desde macOS 14.2, Core Audio permite crear un *tap* sobre los procesos de una app:
-- **Silenciar:** tap con `muteBehavior = .muted`. El audio de la app se silencia y no hace falta procesar nada.
 - **Bajar el volumen:** tap con `.mutedWhenTapped` más un dispositivo agregado (salida actual + tap). Un bloque de audio copia lo que entra del tap a la salida, multiplicado por el volumen. El volumen vive en un puntero que lee el hilo de audio: cambiarlo no requiere recrear nada.
+- **Silenciar** es volumen 0 por el mismo camino. Se probó primero un tap `.muted` sin conectar a nada (no procesaría audio), pero en la práctica no silencia: macOS solo aplica el silencio si el tap está en uso.
 - **Al 100 %** no hay tap. Al salir de MacUtils, macOS destruye los taps y el audio vuelve a la normalidad.
 - Los cambios de procesos y de salida llegan por eventos (`AudioObjectAddPropertyListenerBlock`), sin sondeo, y solo se procesan si hay algún volumen cambiado.
 

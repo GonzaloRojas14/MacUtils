@@ -216,10 +216,11 @@ struct DiskCleanerTests {
 @Suite("Volumen por app")
 struct AudioTapModeTests {
     @Test func onlyCreatesATapWhenNeeded() {
-        #expect(AppTap.Mode(volume: 1, muted: false) == nil)       // 100 %: nada activo
-        #expect(AppTap.Mode(volume: 0.998, muted: false) == nil)
-        #expect(AppTap.Mode(volume: 0.5, muted: false) == .volume(0.5))
-        #expect(AppTap.Mode(volume: 0, muted: false) == .mute)     // 0 % = silencio (no procesa audio)
-        #expect(AppTap.Mode(volume: 0.7, muted: true) == .mute)
+        #expect(AppTap.gain(volume: 1, muted: false) == nil)       // 100 %: nada activo
+        #expect(AppTap.gain(volume: 0.998, muted: false) == nil)
+        #expect(AppTap.gain(volume: 0.5, muted: false) == 0.5)
+        #expect(AppTap.gain(volume: 0, muted: false) == 0)         // 0 % = silencio
+        #expect(AppTap.gain(volume: 0.7, muted: true) == 0)        // silenciar = volumen 0
+        #expect(AppTap.gain(volume: 1, muted: true) == 0)          // aunque esté al 100 %
     }
 }

@@ -85,7 +85,9 @@ final class RemindersStore {
 
         let colors = Dictionary(uniqueKeysWithValues: lists.map { ($0.id, $0.color) })
         let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: shown)
-        store.fetchReminders(matching: predicate) { [weak self] reminders in
+        // EventKit responde en su propio hilo: el bloque tiene que ser @Sendable
+        // (si no, Swift lo asume del hilo principal y cierra la app al verificarlo).
+        store.fetchReminders(matching: predicate) { @Sendable [weak self] reminders in
             // Se convierte a valores simples acá, en el hilo de EventKit.
             let items = (reminders ?? []).map { reminder in
                 let components = reminder.dueDateComponents

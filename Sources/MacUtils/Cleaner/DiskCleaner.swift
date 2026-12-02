@@ -71,10 +71,14 @@ enum DiskCleaner {
         }
     }
 
-    /// Devuelve los bytes liberados. Lo que no se puede borrar (por permisos o
-    /// porque está en uso) se saltea.
-    static func clean(_ categories: [CleanupCategory]) -> Int64 {
+    struct Outcome: Sendable, Equatable {
         var freed: Int64 = 0
+        /// Lo que no se pudo borrar (sin permiso o en uso): se saltea y se avisa.
+        var failed: [String] = []
+    }
+
+    static func clean(_ categories: [CleanupCategory]) -> Outcome {
+        var outcome = Outcome()
         for category in categories {
             for item in category.items {
                 do {
@@ -83,13 +87,13 @@ enum DiskCleaner {
                     } else {
                         try FileManager.default.removeItem(at: item.url)
                     }
-                    freed += item.bytes
+                    outcome.freed += item.bytes
                 } catch {
-                    continue
+                    outcome.failed.append(item.url.lastPathComponent)
                 }
             }
         }
-        return freed
+        return outcome
     }
 
     /// Tamaño real en disco de un archivo o carpeta (recorre todo su contenido).

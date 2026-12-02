@@ -6,20 +6,28 @@ struct CleanerView: View {
     @State private var selected: Set<CleanupCategory.Kind> = []
     @State private var busy = false
     @State private var confirming = false
-    @State private var freed: Int64?
+    @State private var outcome: DiskCleaner.Outcome?
 
     private var chosen: [CleanupCategory] { (categories ?? []).filter { selected.contains($0.kind) } }
     private var chosenBytes: Int64 { chosen.reduce(0) { $0 + $1.bytes } }
 
     var body: some View {
         VStack(spacing: 12) {
-            if let freed {
-                Label("Liberaste \(Format.bytes(UInt64(freed), style: .file))", systemImage: "checkmark.circle.fill")
+            if let outcome {
+                Label("Liberaste \(Format.bytes(UInt64(outcome.freed), style: .file))", systemImage: "checkmark.circle.fill")
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.cool)
                     .padding(10)
                     .frame(maxWidth: .infinity)
                     .glassEffect(.regular.tint(Theme.cool.opacity(0.15)), in: .capsule)
+                if !outcome.failed.isEmpty {
+                    Label("No se pudieron borrar \(outcome.failed.count) (en uso o sin permiso): \(outcome.failed.prefix(3).joined(separator: ", "))\(outcome.failed.count > 3 ? "…" : "")",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(Theme.hot)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
 
             GlassCard(title: "Espacio recuperable", symbol: "internaldrive") {
@@ -99,7 +107,7 @@ struct CleanerView: View {
         confirming = false
         busy = true
         Task {
-            freed = await Task.detached(priority: .utility) { DiskCleaner.clean(targets) }.value
+            outcome = await Task.detached(priority: .utility) { DiskCleaner.clean(targets) }.value
             busy = false
             scan()
         }

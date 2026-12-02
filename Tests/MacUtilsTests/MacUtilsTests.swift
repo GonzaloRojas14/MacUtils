@@ -203,13 +203,35 @@ struct DiskCleanerTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let caches = try #require(DiskCleaner.scan(home: home).first { $0.kind == .caches })
 
-        let freed = DiskCleaner.clean([caches])
+        let outcome = DiskCleaner.clean([caches])
 
-        #expect(freed >= 10_000)
+        #expect(outcome.freed >= 10_000)
+        #expect(outcome.failed.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: home.appending(path: "Library/Caches/com.spotify.client").path))
         #expect(FileManager.default.fileExists(atPath: home.appending(path: "Library/Caches/com.apple.Safari").path))
         #expect(FileManager.default.fileExists(atPath: home.appending(path: "Library/Logs/app.log").path))
         #expect(FileManager.default.fileExists(atPath: home.appending(path: "Desktop/Proyectos/web/src/app.js").path))
+    }
+}
+
+extension DiskCleanerTests {
+    @Test func reportsWhatCouldNotBeDeleted() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: "macutils-test-\(UUID().uuidString)")
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: home.appending(path: "Library/Caches").path)
+            try? FileManager.default.removeItem(at: home)
+        }
+        let cache = home.appending(path: "Library/Caches/com.bloqueada/data.bin")
+        try FileManager.default.createDirectory(at: cache.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(repeating: 1, count: 10_000).write(to: cache)
+        let caches = try #require(DiskCleaner.scan(home: home).first { $0.kind == .caches })
+        // Sin permiso de escritura en la carpeta padre: no se puede borrar.
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: home.appending(path: "Library/Caches").path)
+
+        let outcome = DiskCleaner.clean([caches])
+
+        #expect(outcome.freed == 0)
+        #expect(outcome.failed == ["com.bloqueada"])
     }
 }
 

@@ -309,6 +309,21 @@ struct TaskParserTests {
         #expect(draft == TaskDraft(title: "Comprar apuntes", listName: "Facultad", priority: 9))
     }
 
+    @Test(arguments: ["Estudiar (1 - 2 hs) | todos los días #Facultad", "Estudiar (1 - 2 hs) - al día", "Estudiar (1 - 2 hs), cada día"])
+    func dropsDanglingSeparators(text: String) {
+        let draft = TaskParser.parse(text)
+        #expect(draft.title == "Estudiar (1 - 2 hs)") // el guion de adentro queda
+        #expect(draft.repeats == .daily)
+    }
+
+    @Test(arguments: ["Leer un poco (20 min) al día", "Leer 20 min por día", "Estudiar 2 hs todos los días"])
+    func durationsAreNotDates(text: String) {
+        let draft = TaskParser.parse(text)
+        #expect(draft.title.contains("20 min") || draft.title.contains("2 hs"))
+        #expect(draft.hasTime == false)
+        #expect(draft.repeats == .daily)
+    }
+
     @Test func plainText() {
         #expect(TaskParser.parse("  leer apunte ") == TaskDraft(title: "leer apunte"))
     }

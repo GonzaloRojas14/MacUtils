@@ -153,9 +153,17 @@ enum TaskParser {
     /// el detector inventa las 12:00: eso es "todo el día", sin aviso.
     private static func detectDate(in text: inout String) -> (date: Date, hasTime: Bool)? {
         let ns = text as NSString
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue),
-              let match = detector.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)),
-              let date = match.date else { return nil }
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
+        // "Estudiar (1 - 2 hs)", "Leer 20 min": eso es duración, no fecha. Se
+        // ignora lo que esté entre paréntesis o vaya seguido de h/hs/horas/min.
+        let match = detector.matches(in: text, range: NSRange(location: 0, length: ns.length)).first { match in
+            let before = ns.substring(to: match.range.location)
+            let after = ns.substring(from: match.range.location + match.range.length)
+            let insideParentheses = before.filter { $0 == "(" }.count > before.filter { $0 == ")" }.count
+            let isDuration = after.range(of: #"^\s*(h|hs|hrs|horas?|min|minutos?)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+            return !insideParentheses && !isDuration
+        }
+        guard let match, let date = match.date else { return nil }
         let matched = ns.substring(with: match.range)
         let before = ns.substring(to: match.range.location)
         let hasTime = matched.contains(":") || before.hasSuffix("a las ") || before.hasSuffix("a la ")
@@ -177,12 +185,18 @@ enum TaskParser {
         return calendar.nextDate(after: now, matching: components, matchingPolicy: .nextTime)
     }
 
-    /// Junta espacios y saca conectores colgados: "llamar a mamá a las" → "llamar a mamá".
+    /// Junta espacios y saca conectores y separadores colgados:
+    /// "llamar a mamá a las" → "llamar a mamá", "Estudiar (1 - 2 hs) |" → "Estudiar (1 - 2 hs)".
     private static func cleanTitle(_ text: String) -> String {
         var title = text.split(separator: " ").joined(separator: " ")
         var trimmed = true
         while trimmed {
             trimmed = false
+            if let last = title.last, "|-–—,;:/·".contains(last) {
+                title = String(title.dropLast()).trimmingCharacters(in: .whitespaces)
+                trimmed = true
+                continue
+            }
             for connector in ["a las", "a la", "para el", "hasta el", "el", "para", "a"] where title.lowercased().hasSuffix(" " + connector) {
                 title = String(title.dropLast(connector.count + 1))
                 trimmed = true

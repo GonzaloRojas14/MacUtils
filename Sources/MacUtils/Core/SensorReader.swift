@@ -58,6 +58,34 @@ final class SensorReader {
         }
     }
 
+    /// Claves "T…" con temperatura plausible que no entran en ningún grupo.
+    /// Recorre todo el SMC: solo se usa en `--dump`.
+    private func unclassifiedTemperatures() -> [(name: String, value: Float)] {
+        var count: UInt32 = 0
+        guard smc_key_count(&count) == 0 else { return [] }
+        var found: [(String, Float)] = []
+        for index in 0..<count {
+            var key: UInt32 = 0
+            guard smc_key_at_index(index, &key) == 0 else { continue }
+            let name = FourCC.decode(key)
+            guard name.first == "T", SensorGroup.classify(name) == nil else { continue }
+            var size: UInt32 = 0
+            var type: UInt32 = 0
+            guard smc_key_info(key, &size, &type) == 0, type == Self.floatType,
+                  let value = read(Sensor(key: key, name: name, size: size)), plausibleTemperature.contains(value) else { continue }
+            found.append((name, value))
+        }
+        return found
+    }
+
+    private static func sysctlString(_ name: String) -> String {
+        var size = 0
+        sysctlbyname(name, nil, &size, nil, 0)
+        var buffer = [CChar](repeating: 0, count: max(size, 1))
+        sysctlbyname(name, &buffer, &size, nil, 0)
+        return String(cString: buffer)
+    }
+
     private func read(_ sensor: Sensor) -> Float? {
         var value: Float = 0
         guard smc_read_float(sensor.key, sensor.size, &value) == 0, value.isFinite else { return nil }
@@ -94,14 +122,19 @@ final class SensorReader {
     }
 
     /// Sensores encontrados + una lectura completa (para `MacUtils --dump`).
+    /// Incluye el chip y los sensores "T…" que no se supo clasificar: con eso
+    /// alcanza para sumar los prefijos de otro chip (ver docs/SENSORES.md).
     func dump() -> String {
         let readings = sample(full: true)
-        var lines = SensorGroup.allCases.map { group in
+        let info = ProcessInfo.processInfo
+        var lines = ["Chip: \(Self.sysctlString("machdep.cpu.brand_string")) · \(Self.sysctlString("hw.model")) · macOS \(info.operatingSystemVersionString)"]
+        lines += SensorGroup.allCases.map { group in
             let names = (temperatureSensors[group] ?? []).map(\.name)
             let stats = readings.groups[group]
             return "\(group.title): \(Format.temperature(stats?.average)) (máx \(Format.temperature(stats?.maximum))) · \(names.count) sensores: \(names.joined(separator: " "))"
         }
         lines.append("Consumo: \(Format.watts(readings.systemWatts)) · cargador: \(Format.watts(readings.chargerWatts))")
+        lines.append("Sin clasificar: " + unclassifiedTemperatures().map { "\($0.name)=\(Int($0.value))°" }.joined(separator: " "))
         lines.append("Barra de menú (todos los sensores): \(Format.menuBar(readings))")
         lines.append("Barra de menú (modo liviano):       \(Format.menuBar(sample(full: false)))")
         return lines.joined(separator: "\n")

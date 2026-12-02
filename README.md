@@ -191,7 +191,7 @@ Para desinstalar: **Salir** desde el popup y borrar `/Applications/MacUtils.app`
 /Applications/MacUtils.app/Contents/MacOS/MacUtils --dump
 ```
 
-Imprime los sensores que encontró, una lectura completa, RAM, batería, red y las apps que más CPU usan, y sale:
+Imprime el chip, los sensores que encontró (y los que no supo clasificar), una lectura completa, RAM, batería, red y las apps que más CPU usan, y sale:
 
 ```
 CPU · rendimiento: 42° (máx 44°) · 14 sensores: Tp00 Tp04 Tp0C …
@@ -276,6 +276,9 @@ Minimiza al Dock todas las ventanas normales (no paletas ni diálogos) y activa 
 
 **¿Por qué no controla ventiladores?**
 Se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador.
+
+**¿Funciona en mi chip (M1, M2, M3, M4)?**
+Debería: los sensores se descubren por prefijo y no por una lista de modelos. Pero solo está verificado en un M5. Si en tu Mac falta algún grupo o un número no tiene sentido, mandá un [reporte de sensores](https://github.com/GonzaloRojas14/MacUtils/issues/new?template=sensores.yml) con la salida de `--dump`.
 
 **¿Funciona en Macs con Intel?**
 No. Las claves y los formatos de los sensores son distintos.

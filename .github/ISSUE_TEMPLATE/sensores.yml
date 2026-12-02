@@ -1,0 +1,28 @@
+name: Reporte de sensores de otro chip
+description: Si en tu Mac falta algún grupo de temperatura o un número no tiene sentido, mandá tu --dump.
+title: "Sensores en [tu chip, ej. M2]"
+labels: ["sensores"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MacUtils descubre los sensores por prefijo y solo está verificado en un **M5**. Con tu reporte se pueden sumar los prefijos de tu chip.
+        No incluye datos personales: solo modelo, versión de macOS y valores de sensores.
+  - type: textarea
+    id: dump
+    attributes:
+      label: Salida de --dump
+      description: "En Terminal: `/Applications/MacUtils.app/Contents/MacOS/MacUtils --dump`, y pegá todo."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué se ve mal?
+      description: Por ejemplo "no aparece la GPU" o "la CPU marca 0°".
+  - type: textarea
+    id: monitor
+    attributes:
+      label: (Opcional) Qué dice otra app
+      description: Si tenés otra app de sensores, qué temperatura muestra para CPU y GPU en el mismo momento.

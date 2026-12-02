@@ -81,7 +81,11 @@ El uso de CPU necesita dos lecturas para calcularse. Por eso, con el panel cerra
 swift run MacUtils --dump
 ```
 
-Si algún grupo aparece con `0 sensores`, ese chip usa otro prefijo para ese grupo. Para agregarlo, hay que tocar `SensorGroup.classify` y sumar un caso en los tests.
+La primera línea muestra el chip y la línea **"Sin clasificar"** muestra los sensores de temperatura que encontró pero no entran en ningún grupo. Si algún grupo aparece con `0 sensores`, ese chip usa otro prefijo, y la respuesta suele estar en esa línea.
+
+**Estado:** verificado solo en un **M5**. Si tenés otro chip y algo se ve mal, abrí un [reporte de sensores](https://github.com/GonzaloRojas14/MacUtils/issues/new?template=sensores.yml) con tu `--dump`. Para sumar un prefijo: tocar `SensorGroup.classify` y agregar el caso en los tests.
+
+Si a un chip le falta algún grupo, la app no se rompe: ese grupo no aparece en el panel, y si faltan los de CPU, la barra muestra `—` en vez de la temperatura.
 
 ## Otras claves útiles (no usadas todavía)
 

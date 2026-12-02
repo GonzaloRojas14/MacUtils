@@ -3,6 +3,7 @@
 ## 0.3.4 — 2026-12-01
 
 - **Arreglo:** silenciar una app en la pestaña Sonido no la silenciaba (seguía sonando al máximo). Ahora silenciar es volumen 0 por el mismo camino que bajar el volumen, que sí funciona.
+- **Cambio:** el atajo ⌃⌥D ahora **solo minimiza** ("Minimizar todo"). Antes, apretarlo de nuevo volvía a abrir las ventanas, y con una sola ventana abierta traía todo de vuelta en vez de minimizarla. Las ventanas se recuperan desde el Dock.
 - **Arreglo:** el atajo de mostrar escritorio (y el pegado automático) pedían el permiso de Accesibilidad aunque en Ajustes del Sistema apareciera prendido. Era un permiso de una versión anterior con otra firma: ahora, antes de pedirlo, MacUtils borra el viejo para que el pedido agregue el correcto.
 
 ## 0.3.3 — 2026-12-01

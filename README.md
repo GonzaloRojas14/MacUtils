@@ -13,7 +13,7 @@ Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dora
 | Atajo | Qué hace |
 |---|---|
 | **⇧⌘V** | Historial del portapapeles: elegís qué pegar entre lo último que copiaste |
-| **⌃⌥D** | Mostrar el escritorio: minimiza todas las ventanas y deja el escritorio al frente; otra vez, las vuelve |
+| **⌃⌥D** | Minimizar todo: manda todas las ventanas al Dock y deja el escritorio al frente |
 
 Los dos atajos se pueden cambiar o apagar en Ajustes.
 
@@ -71,7 +71,7 @@ Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y
 | Dependencias de proyectos | `node_modules`, `.next`, `.vscode-test` en Escritorio, Documentos, Developer y Projects | se borran: se recuperan con `npm install` | ❌ |
 
 ### ⚙️ Ajustes
-Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático), atajo para mostrar el escritorio (`⌃⌥D`, `⌃⌥⌘D` o `⇧⌘D`) y abrir al iniciar sesión.
+Apariencia (oscuro, claro o sistema), portapapeles (prender o apagar, atajo, borrar recientes, pegado automático), atajo para minimizar todo (`⌃⌥D`, `⌃⌥⌘D` o `⇧⌘D`) y abrir al iniciar sesión.
 
 ## Historial del portapapeles
 
@@ -128,7 +128,7 @@ Todos son opcionales: si no das alguno, solo esa función queda limitada.
 
 | Permiso | Para qué | Si no lo das |
 |---|---|---|
-| **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial, y minimizar las ventanas para mostrar el escritorio | El ítem queda copiado y pegás con `⌘V`; el atajo del escritorio pide el permiso |
+| **Accesibilidad** | Pegar solo (simular `⌘V`) al elegir del historial, y minimizar todas las ventanas con el atajo | El ítem queda copiado y pegás con `⌘V`; el atajo del escritorio pide el permiso |
 | **Grabación de audio del sistema** | Bajar o silenciar el audio de cada app. macOS llama así a interceptar audio; **no se graba ni se guarda nada** | La pestaña Sonido no puede cambiar volúmenes |
 | **Escritorio, Documentos y Descargas** | Que la limpieza busque instaladores y dependencias de proyectos | Esas categorías no aparecen |
 
@@ -249,8 +249,8 @@ Está pensado para salidas estéreo (parlantes y auriculares). Con interfaces de
 **Después de reinstalar, el pegado automático o el volumen dejaron de andar.**
 Pasa con la firma "ad hoc", porque cada compilación es "otra app" para macOS. Con un certificado "Apple Development" no pasa (ver [Instalación](#instalación)). Si te pasa, volvé a dar el permiso en Ajustes del sistema → Privacidad y seguridad. También vas a tener que darlo una vez más si cambiás de firma ad hoc a certificado, o cuando el certificado se renueve (una vez por año).
 
-**¿Cómo funciona "Mostrar escritorio"?**
-Minimiza al Dock todas las ventanas normales (no paletas ni diálogos) y activa el Finder, así el escritorio queda al frente y se puede usar. Con el mismo atajo vuelven solo las ventanas que se minimizaron, y se reactiva la app que estaba al frente. Necesita el permiso de **Accesibilidad**; sin él, el atajo te lo pide. Se descartaron el "Mostrar escritorio" nativo de macOS (el escritorio no queda activo y las ventanas vuelven al tocar algo) y ocultar las apps (macOS le pasa el foco a otra y la vuelve a mostrar).
+**¿Cómo funciona "Minimizar todo"?**
+Minimiza al Dock todas las ventanas normales (no paletas ni diálogos) y activa el Finder, así el escritorio queda al frente y se puede usar. Solo minimiza: no vuelve a abrir nada (las ventanas se recuperan desde el Dock), así que si queda una sola ventana abierta, el atajo la minimiza y listo. Necesita el permiso de **Accesibilidad**; sin él, el atajo te lo pide. Se descartaron el "Mostrar escritorio" nativo de macOS (el escritorio no queda activo y las ventanas vuelven al tocar algo) y ocultar las apps (macOS le pasa el foco a otra y la vuelve a mostrar).
 
 **¿Por qué no controla ventiladores?**
 Se pensó para una MacBook Air, que no tiene. Además, controlarlos requiere un proceso auxiliar con permisos de administrador.

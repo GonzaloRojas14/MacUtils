@@ -52,16 +52,16 @@ struct SettingsView: View {
                 }
             }
 
-            GlassCard(title: "Mostrar escritorio", symbol: "menubar.dock.rectangle") {
+            GlassCard(title: "Minimizar todo", symbol: "menubar.dock.rectangle") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle("Atajo para ver el escritorio", isOn: $settings.desktopShortcutEnabled)
+                    Toggle("Atajo para minimizar todo", isOn: $settings.desktopShortcutEnabled)
                         .toggleStyle(.switch)
                     if settings.desktopShortcutEnabled {
                         Picker("Atajo", selection: $settings.desktopShortcut) {
                             ForEach(DesktopShortcut.allCases) { Text($0.title).tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        Text("Minimiza todas las ventanas y deja el escritorio al frente; con el mismo atajo vuelven. Usa el permiso de Accesibilidad (el mismo del pegado automático).")
+                        Text("Minimiza todas las ventanas y deja el escritorio al frente. Las recuperás desde el Dock. Usa el permiso de Accesibilidad (el mismo del pegado automático).")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                             .fixedSize(horizontal: false, vertical: true)

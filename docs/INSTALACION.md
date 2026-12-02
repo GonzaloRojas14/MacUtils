@@ -34,7 +34,7 @@ Listo: vas a ver los números en la barra de menú, por ejemplo `6.0W · 36°`. 
 |---|---|---|
 | **Accessibility** (*Accesibilidad*) | Pegar solo al elegir del historial del portapapeles, y minimizar todas las ventanas con el atajo | Ver abajo |
 | **System Audio Recording** (*Grabación de audio del sistema*) | Bajar o silenciar el volumen de cada app. macOS lo llama así, pero **no se graba ni se guarda nada**: solo se cambia el volumen | Aparece la primera vez que movés un volumen en la pestaña Sonido: tocá **Allow** (*Permitir*) |
-| **Reminders** (*Recordatorios*) | Mostrar, agregar y tildar tus tareas (pestaña Tareas, widget del escritorio y ⌃⌥R) | Aparece al tocar **Conectar con Recordatorios**: tocá **Allow** (*Permitir*) |
+| **Reminders** (*Recordatorios*) | Mostrar, agregar y tildar tus tareas (pestaña Tareas y ⌃⌥R) | Aparece al tocar **Conectar con Recordatorios**: tocá **Allow** (*Permitir*) |
 | **Desktop, Documents, Downloads** (*Escritorio, Documentos, Descargas*) | Que la pestaña Limpieza encuentre instaladores viejos y carpetas `node_modules` | Aparece al tocar **Analizar**: tocá **Allow** (*Permitir*) en cada uno |
 
 Leer temperaturas, consumo, RAM, batería y red **no necesita ningún permiso**.
@@ -63,17 +63,27 @@ Todo está en **System Settings → Privacy & Security** (*Ajustes del Sistema �
 
 Se pueden cambiar o apagar en la pestaña **Ajustes**.
 
-## 5. Abrir al iniciar sesión
+## 5. Tareas en el escritorio
+
+MacUtils guarda las tareas en Recordatorios de Apple, así que para verlas en el escritorio se usa el widget oficial:
+
+1. Clic derecho en un lugar vacío del escritorio → **Edit Widgets…** (*Editar widgets…*).
+2. Buscá **Reminders** (*Recordatorios*), elegí el tamaño y arrastralo adonde quieras.
+3. Clic en el widget → **Edit "Reminders"** (*Editar "Recordatorios"*) para elegir la lista.
+
+Para que se vea siempre con color (y no tenue cuando usás otra app): **System Settings → Desktop & Dock → Widget style → Full-color** (*Ajustes del Sistema → Escritorio y Dock → Estilo de los widgets → A todo color*).
+
+## 6. Abrir al iniciar sesión
 
 Pestaña **Ajustes** → **Abrir al iniciar sesión**. Lo administra macOS: lo ves y lo podés sacar en **System Settings → General → Login Items** (*Ajustes del Sistema → General → Ítems de inicio*).
 
-## 6. Actualizar
+## 7. Actualizar
 
 Descargá el `.dmg` nuevo y arrastrá MacUtils a Applications (Aplicaciones). Cuando pregunte, elegí **Replace** (*Reemplazar*). Antes, salí de MacUtils con el botón **Salir**.
 
 > Como la app no está firmada con la cuenta paga de Apple, macOS trata cada versión como una app nueva: **después de actualizar hay que repetir el paso 2 y volver a activar Accesibilidad** (en la lista vas a ver MacUtils: apagala y prendela, o sacala con **−** y agregala de nuevo).
 
-## 7. Desinstalar
+## 8. Desinstalar
 
 1. Popup de MacUtils → **Salir**.
 2. Borrá **MacUtils** de Applications (Aplicaciones).

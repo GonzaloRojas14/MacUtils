@@ -46,11 +46,6 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(desktopShortcut.rawValue, forKey: "desktopShortcut") }
     }
 
-    /// Widget de tareas sobre el escritorio (prendido por defecto).
-    var tasksWidget = UserDefaults.standard.object(forKey: "tasksWidget") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(tasksWidget, forKey: "tasksWidget") }
-    }
-
     /// Atajo para anotar una tarea rápida (prendido por defecto, ⌃⌥R).
     var quickTaskEnabled = UserDefaults.standard.object(forKey: "quickTaskEnabled") as? Bool ?? true {
         didSet { UserDefaults.standard.set(quickTaskEnabled, forKey: "quickTaskEnabled") }

@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Lista de tareas con campo para agregar. La usan la pestaña Tareas y el
-/// widget del escritorio.
+/// Lista de tareas con campo para agregar (pestaña Tareas).
 struct RemindersView: View {
     let store: RemindersStore
-    var maxListHeight: CGFloat = 360
 
     @State private var newTitle = ""
     @State private var due = Self.nextHour()
@@ -44,7 +42,7 @@ struct RemindersView: View {
                     }
                 }
                 .scrollIndicators(.never)
-                .frame(maxHeight: maxListHeight)
+                .frame(maxHeight: 360)
             }
         }
     }

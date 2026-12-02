@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     let clipboard: ClipboardPicker
-    let reminders: RemindersStore
     let quickTask: QuickTask
     @State private var canAutoPaste = Accessibility.isTrusted
 
@@ -55,9 +54,7 @@ struct SettingsView: View {
             }
 
             GlassCard(title: "Tareas", symbol: "checklist") {
-                Toggle("Widget en el escritorio", isOn: $settings.tasksWidget)
-                    .toggleStyle(.switch)
-                Text("Queda detrás de las ventanas, en todos los escritorios. Arrastralo desde el fondo para moverlo.")
+                Text("Para verlas en el escritorio, agregá el widget de Recordatorios de macOS: clic derecho en el escritorio → Editar widgets. Muestra las mismas tareas.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -109,7 +106,6 @@ struct SettingsView: View {
         .onChange(of: settings.desktopShortcut) { applyDesktop() }
         .onChange(of: settings.quickTaskEnabled) { applyQuickTask() }
         .onChange(of: settings.quickTaskShortcut) { applyQuickTask() }
-        .onChange(of: settings.tasksWidget) { DesktopWidget.setVisible(settings.tasksWidget, store: reminders) }
     }
 
     private func applyQuickTask() {

@@ -45,7 +45,6 @@ struct MacUtilsApp: App {
         ShowDesktop.configure(enabled: saved.desktopShortcutEnabled, shortcut: saved.desktopShortcut)
         let reminders = RemindersStore()
         _reminders = State(initialValue: reminders)
-        DispatchQueue.main.async { DesktopWidget.setVisible(saved.tasksWidget, store: reminders) }
         let quickTask = QuickTask(store: reminders)
         quickTask.configure(enabled: saved.quickTaskEnabled, shortcut: saved.quickTaskShortcut)
         _quickTask = State(initialValue: quickTask)

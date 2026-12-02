@@ -21,7 +21,7 @@ struct PanelView: View {
                 case .sound: SoundView(mixer: mixer)
                 case .tasks: TasksView(store: reminders)
                 case .cleaner: CleanerView()
-                case .settings: SettingsView(settings: settings, clipboard: clipboard, reminders: reminders, quickTask: quickTask)
+                case .settings: SettingsView(settings: settings, clipboard: clipboard, quickTask: quickTask)
                 }
             }
             .transition(.blurReplace)

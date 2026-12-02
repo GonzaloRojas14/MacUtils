@@ -46,6 +46,11 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(desktopShortcut.rawValue, forKey: "desktopShortcut") }
     }
 
+    /// Widget de tareas sobre el escritorio (prendido por defecto).
+    var tasksWidget = UserDefaults.standard.object(forKey: "tasksWidget") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(tasksWidget, forKey: "tasksWidget") }
+    }
+
     /// Abrir MacUtils al iniciar sesión (lo administra macOS con SMAppService).
     var launchAtLogin = SMAppService.mainApp.status == .enabled {
         didSet {

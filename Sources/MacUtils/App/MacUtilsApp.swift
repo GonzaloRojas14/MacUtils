@@ -7,7 +7,7 @@ struct MacUtilsApp: App {
     @State private var monitor: SystemMonitor
     @State private var clipboard: ClipboardPicker
     @State private var mixer = AudioMixer()
-    @State private var reminders = RemindersStore()
+    @State private var reminders: RemindersStore
 
     init() {
         // `MacUtils --dump`: imprime los sensores encontrados y una lectura, y sale.
@@ -42,6 +42,9 @@ struct MacUtilsApp: App {
         let saved = AppSettings.shared
         clipboard.configure(enabled: saved.clipboardEnabled, shortcut: saved.clipboardShortcut)
         ShowDesktop.configure(enabled: saved.desktopShortcutEnabled, shortcut: saved.desktopShortcut)
+        let reminders = RemindersStore()
+        _reminders = State(initialValue: reminders)
+        DispatchQueue.main.async { DesktopWidget.setVisible(saved.tasksWidget, store: reminders) }
         _clipboard = State(initialValue: clipboard)
     }
 

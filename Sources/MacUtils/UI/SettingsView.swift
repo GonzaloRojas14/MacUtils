@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     let clipboard: ClipboardPicker
+    let reminders: RemindersStore
     @State private var canAutoPaste = Accessibility.isTrusted
 
     var body: some View {
@@ -52,6 +53,15 @@ struct SettingsView: View {
                 }
             }
 
+            GlassCard(title: "Tareas", symbol: "checklist") {
+                Toggle("Widget en el escritorio", isOn: $settings.tasksWidget)
+                    .toggleStyle(.switch)
+                Text("Queda detrás de las ventanas, en todos los escritorios. Arrastralo desde el fondo para moverlo.")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             GlassCard(title: "Minimizar todo", symbol: "menubar.dock.rectangle") {
                 VStack(alignment: .leading, spacing: 8) {
                     Toggle("Atajo para minimizar todo", isOn: $settings.desktopShortcutEnabled)
@@ -88,6 +98,7 @@ struct SettingsView: View {
         .onChange(of: settings.clipboardShortcut) { applyClipboard() }
         .onChange(of: settings.desktopShortcutEnabled) { applyDesktop() }
         .onChange(of: settings.desktopShortcut) { applyDesktop() }
+        .onChange(of: settings.tasksWidget) { DesktopWidget.setVisible(settings.tasksWidget, store: reminders) }
     }
 
     private func applyDesktop() {

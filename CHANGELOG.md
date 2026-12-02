@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-02
+
+- **Limpieza:** avisa lo que no se pudo borrar (en uso o sin permiso), en vez de saltearlo en silencio.
+- **Otros chips:** `--dump` muestra el chip y los sensores que no supo clasificar, y hay un [formulario de reporte de sensores](https://github.com/GonzaloRojas14/MacUtils/issues/new?template=sensores.yml) en GitHub.
+- **Sonido:** sin cambios. Se intentó que deje de procesar audio cuando la app bajada no suena, pero con lo que ofrece macOS cada variante introducía cortes o demoras; queda como limitación conocida (ver docs/ARQUITECTURA.md).
+
 ## 0.4.0 — 2026-12-01
 
 - **Tareas** con Recordatorios de Apple: pestaña nueva para agregar, tildar y ponerles fecha y hora de aviso, y elegir qué listas ver. Se sincronizan con el iPhone y macOS avisa a la hora.

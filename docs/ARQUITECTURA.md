@@ -60,6 +60,12 @@ Desde macOS 14.2, Core Audio permite crear un *tap* sobre los procesos de una ap
 - **Silenciar** es volumen 0 por el mismo camino. Se probó primero un tap `.muted` sin conectar a nada (no procesaría audio), pero en la práctica no silencia: macOS solo aplica el silencio si el tap está en uso.
 - **Al 100 %** no hay tap. Al salir de MacUtils, macOS destruye los taps y el audio vuelve a la normalidad.
 - Los cambios de procesos y de salida llegan por eventos (`AudioObjectAddPropertyListenerBlock`), sin sondeo, y solo se procesan si hay algún volumen cambiado.
+- **Limitación conocida:** mientras una app está bajada o silenciada, su audio se procesa aunque no suene. Se probó evitarlo y se descartó, porque cada variante rompía el comportamiento:
+  - *Frenar el dispositivo cuando la app se calla* (el aviso que llega es `kAudioProcessPropertyIsRunning`; el de `IsRunningOutput` nunca llega): al reanudar, macOS tarda unos segundos en volver a silenciar el original, y la app suena al 100 %.
+  - *Armar el tap nuevo antes de soltar el viejo:* macOS no permite dos taps sobre los mismos procesos, el nuevo falla y el proceso nuevo queda sin interceptar.
+  - *Tap por `bundleIDs` (macOS 26) y prepararlo al abrir la pestaña:* aparecieron silencios y demoras al cambiar el volumen.
+
+  Cualquier intento futuro tiene que probarse con audio real: pausa, play y 🔇 justo después del play.
 
 ### Salud de la batería
 La "Capacidad máxima" de macOS no coincide con mAh actuales / mAh de fábrica y no está en ninguna API pública. `system_profiler SPPowerDataType` la da en ~60 ms: se lee una vez al abrir, en segundo plano.

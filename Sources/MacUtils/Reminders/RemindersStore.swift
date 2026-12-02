@@ -13,6 +13,9 @@ struct TaskItem: Identifiable, Equatable {
     let hasTime: Bool
     let listID: String
     let listColor: Color
+    var repeats: Repeat? = nil
+    /// Prioridad de EventKit: 0 ninguna, 9 baja, 5 media, 1 alta.
+    var priority = 0
 }
 
 /// Una lista de Recordatorios (Facultad, Personal, etc.).
@@ -96,7 +99,9 @@ final class RemindersStore {
                                 due: components.flatMap { Calendar.current.date(from: $0) },
                                 hasTime: components?.hour != nil,
                                 listID: reminder.calendar.calendarIdentifier,
-                                listColor: colors[reminder.calendar.calendarIdentifier] ?? .gray)
+                                listColor: colors[reminder.calendar.calendarIdentifier] ?? .gray,
+                                repeats: reminder.recurrenceRules?.first.flatMap(Repeat.init(rule:)),
+                                priority: reminder.priority)
             }
             .sorted(by: Self.order)
             Task { @MainActor in
@@ -116,20 +121,37 @@ final class RemindersStore {
         }
     }
 
-    /// - Parameter due: con hora, macOS avisa a esa hora; sin hora, es "todo el día".
-    func add(_ title: String, due: Date? = nil, hasTime: Bool = false, listID: String? = nil) {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard access == .granted, !trimmed.isEmpty else { return }
+    /// Guarda la tarea. Con hora, macOS avisa a esa hora; sin hora, es "todo el
+    /// día". Si la lista (#Facultad) no existe, la crea.
+    func add(_ draft: TaskDraft) {
+        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard access == .granted, !title.isEmpty else { return }
         let reminder = EKReminder(eventStore: store)
-        reminder.title = trimmed
-        reminder.calendar = (listID ?? defaultListID).flatMap { store.calendar(withIdentifier: $0) }
+        reminder.title = title
+        reminder.calendar = draft.listName.flatMap(list(named:))
+            ?? defaultListID.flatMap { store.calendar(withIdentifier: $0) }
             ?? store.defaultCalendarForNewReminders()
-        if let due {
-            let units: Set<Calendar.Component> = hasTime ? [.year, .month, .day, .hour, .minute] : [.year, .month, .day]
+        reminder.priority = draft.priority
+        if let due = draft.due {
+            let units: Set<Calendar.Component> = draft.hasTime ? [.year, .month, .day, .hour, .minute] : [.year, .month, .day]
             reminder.dueDateComponents = Calendar.current.dateComponents(units, from: due)
-            if hasTime { reminder.addAlarm(EKAlarm(absoluteDate: due)) }
+            if draft.hasTime { reminder.addAlarm(EKAlarm(absoluteDate: due)) }
         }
+        if let repeats = draft.repeats { reminder.addRecurrenceRule(repeats.rule) }
         try? store.save(reminder, commit: true)
+    }
+
+    /// La lista con ese nombre (sin importar mayúsculas), o una nueva.
+    private func list(named name: String) -> EKCalendar? {
+        let calendars = store.calendars(for: .reminder)
+        if let existing = calendars.first(where: { $0.title.compare(name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
+            return existing
+        }
+        guard let source = store.defaultCalendarForNewReminders()?.source else { return nil }
+        let list = EKCalendar(for: .reminder, eventStore: store)
+        list.title = name
+        list.source = source
+        return (try? store.saveCalendar(list, commit: true)) != nil ? list : nil
     }
 
     func complete(_ task: TaskItem) {

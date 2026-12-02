@@ -4,7 +4,7 @@
 
 - **Tareas** con Recordatorios de Apple: pestaña nueva para agregar, tildar y ponerles fecha y hora de aviso, y elegir qué listas ver. Se sincronizan con el iPhone y macOS avisa a la hora.
 - **En el escritorio**, las tareas se ven con el widget oficial de Recordatorios de macOS (se probó un widget propio, pero flotaba encima de las carpetas).
-- **Tarea rápida (⌃⌥R):** desde cualquier app, con la fecha escrita en palabras ("Entregar TP mañana a las 9").
+- **Tarea rápida (⌃⌥R):** desde cualquier app, escrita natural: fecha y hora, **repetición** ("al día", "cada lunes", "cada 3 días", "de lunes a viernes"), **lista** (`#Facultad`, la crea si no existe) y **prioridad** (`!` `!!` `!!!`). Botones 📅 🔁 📋 ❗ para ver y cambiar lo entendido. El mismo campo está en la pestaña Tareas, y las tareas muestran su repetición y prioridad.
 
 ## 0.3.4 — 2026-12-01
 

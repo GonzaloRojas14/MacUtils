@@ -59,7 +59,7 @@ Todo está en **System Settings → Privacy & Security** (*Ajustes del Sistema �
 |---|---|
 | `⇧⌘V` | Historial del portapapeles |
 | `⌃⌥D` | Minimizar todas las ventanas y dejar el escritorio al frente |
-| `⌃⌥R` | Anotar una tarea rápida (podés escribir la fecha: "mañana a las 9") |
+| `⌃⌥R` | Anotar una tarea rápida: fecha, repetición, lista y prioridad escritas natural ("Gym todos los lunes a las 19 #Personal !!") |
 
 Se pueden cambiar o apagar en la pestaña **Ajustes**.
 

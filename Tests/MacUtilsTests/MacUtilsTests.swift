@@ -240,37 +240,86 @@ struct TasksTests {
     }
 }
 
-@Suite("Tarea rápida: fecha escrita en español")
-struct QuickTaskParserTests {
+@Suite("Tareas escritas en español")
+struct TaskParserTests {
     private let calendar = Calendar.current
 
     @Test(arguments: [
-        ("Entregar TP mañana a las 9", "Entregar TP", true, 9),
-        ("llamar a mamá a las 21", "llamar a mamá", true, 21),
-        ("parcial el viernes 18:30", "parcial", true, 18),
-        ("turno médico 10/12 a las 10:30", "turno médico", true, 10),
+        ("Entregar TP mañana a las 9", "Entregar TP", 9),
+        ("llamar a mamá a las 21", "llamar a mamá", 21),
+        ("parcial el viernes 18:30", "parcial", 18),
+        ("turno médico 10/12 a las 10:30", "turno médico", 10),
     ])
-    func withTime(text: String, title: String, hasTime: Bool, hour: Int) throws {
-        let result = QuickTaskParser.parse(text)
-        #expect(result.title == title)
-        #expect(result.hasTime == hasTime)
-        #expect(calendar.component(.hour, from: try #require(result.due)) == hour)
+    func dateWithTime(text: String, title: String, hour: Int) throws {
+        let draft = TaskParser.parse(text)
+        #expect(draft.title == title)
+        #expect(draft.hasTime)
+        #expect(calendar.component(.hour, from: try #require(draft.due)) == hour)
+        #expect(draft.repeats == nil)
     }
 
     @Test(arguments: [("pagar la luz mañana", "pagar la luz"), ("estudiar el 15/12", "estudiar"), ("reunión el lunes", "reunión")])
     func dayOnlyIsAllDay(text: String, title: String) {
-        let result = QuickTaskParser.parse(text)
-        #expect(result.title == title)
-        #expect(result.due != nil)
-        #expect(!result.hasTime) // sin hora inventada: todo el día
+        let draft = TaskParser.parse(text)
+        #expect(draft.title == title)
+        #expect(draft.due != nil)
+        #expect(!draft.hasTime) // sin hora inventada: todo el día
     }
 
-    @Test func withoutDate() {
-        #expect(QuickTaskParser.parse("  leer apunte ") == .init(title: "leer apunte", due: nil, hasTime: false))
+    @Test func studyOneHourADay() throws {
+        let draft = TaskParser.parse("Estudiar una hora al día")
+        #expect(draft.title == "Estudiar una hora")
+        #expect(draft.repeats == .daily)
+        #expect(calendar.isDateInToday(try #require(draft.due))) // se repite desde hoy
+        #expect(!draft.hasTime)
+    }
+
+    @Test func gymEveryMondayWithListAndPriority() throws {
+        let draft = TaskParser.parse("Gym todos los lunes a las 19 #Personal !!")
+        #expect(draft.title == "Gym")
+        #expect(draft.repeats == .weeklyOn(2))
+        #expect(draft.listName == "Personal")
+        #expect(draft.priority == 5)
+        let due = try #require(draft.due)
+        #expect(calendar.component(.weekday, from: due) == 2)
+        #expect(calendar.component(.hour, from: due) == 19)
+        #expect(draft.hasTime)
+    }
+
+    @Test(arguments: [
+        ("Regar plantas cada 3 días", "Regar plantas", Repeat.everyDays(3)),
+        ("Repasar de lunes a viernes #Facultad", "Repasar", .weekdays),
+        ("Limpiar el cuarto cada semana", "Limpiar el cuarto", .weekly),
+        ("Pagar alquiler todos los meses !!!", "Pagar alquiler", .monthly),
+        ("Revisar el auto cada 2 semanas", "Revisar el auto", .everyWeeks(2)),
+        ("Renovar dominio cada año", "Renovar dominio", .yearly),
+        ("Feria los sábados", "Feria", .weeklyOn(7)),
+        ("Misa cada domingo", "Misa", .weeklyOn(1)),
+        ("Clase de inglés los miércoles", "Clase de inglés", .weeklyOn(4)),
+    ])
+    func repetitions(text: String, title: String, repeats: Repeat) {
+        let draft = TaskParser.parse(text)
+        #expect(draft.title == title)
+        #expect(draft.repeats == repeats)
+        #expect(draft.due != nil) // una tarea que se repite siempre tiene fecha
+    }
+
+    @Test func listAndPriorityAlone() {
+        let draft = TaskParser.parse("Comprar apuntes #Facultad !")
+        #expect(draft == TaskDraft(title: "Comprar apuntes", listName: "Facultad", priority: 9))
+    }
+
+    @Test func plainText() {
+        #expect(TaskParser.parse("  leer apunte ") == TaskDraft(title: "leer apunte"))
     }
 
     @Test func tomorrowIsTomorrow() throws {
-        let due = try #require(QuickTaskParser.parse("Entregar TP mañana a las 9").due)
-        #expect(calendar.isDateInTomorrow(due))
+        #expect(calendar.isDateInTomorrow(try #require(TaskParser.parse("Entregar TP mañana a las 9").due)))
+    }
+
+    @Test func repeatRuleRoundTrip() {
+        for repeats in [Repeat.daily, .weekdays, .weekly, .monthly, .yearly, .everyDays(3), .everyWeeks(2), .weeklyOn(2)] {
+            #expect(Repeat(rule: repeats.rule) == repeats)
+        }
     }
 }

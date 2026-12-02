@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// Lista de tareas con campo para agregar (pestaña Tareas).
+/// Lista de tareas con el campo para agregar (pestaña Tareas).
 struct RemindersView: View {
     let store: RemindersStore
-
-    @State private var newTitle = ""
-    @State private var due = Self.nextHour()
-    @State private var withDate = false
+    @State private var composer = TaskComposerModel()
 
     var body: some View {
         switch store.access {
@@ -28,7 +25,10 @@ struct RemindersView: View {
 
     private var content: some View {
         VStack(spacing: 10) {
-            addRow
+            TaskComposer(model: composer, store: store)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .glassEffect(.regular, in: .rect(cornerRadius: 14))
             if store.tasks.isEmpty {
                 Text("No hay tareas pendientes 🎉")
                     .font(.callout).foregroundStyle(.secondary)
@@ -46,49 +46,9 @@ struct RemindersView: View {
             }
         }
     }
-
-    private var addRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: "plus.circle.fill").foregroundStyle(Theme.gold)
-                TextField("Nueva tarea", text: $newTitle)
-                    .textFieldStyle(.plain)
-                    .onSubmit(add)
-                Button {
-                    withAnimation(.smooth) { withDate.toggle() }
-                } label: {
-                    Image(systemName: withDate ? "bell.fill" : "bell")
-                        .foregroundStyle(withDate ? Theme.gold : .secondary)
-                }
-                .buttonStyle(.plain)
-                .help("Fecha y hora de aviso")
-            }
-            if withDate {
-                DatePicker("Avisar", selection: $due, displayedComponents: [.date, .hourAndMinute])
-                    .datePickerStyle(.compact)
-                    .font(.caption)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .glassEffect(.regular, in: .rect(cornerRadius: 14))
-    }
-
-    private func add() {
-        store.add(newTitle, due: withDate ? due : nil, hasTime: withDate)
-        newTitle = ""
-        withDate = false
-        due = Self.nextHour()
-    }
-
-    private static func nextHour() -> Date {
-        let calendar = Calendar.current
-        let next = calendar.date(byAdding: .hour, value: 1, to: .now) ?? .now
-        return calendar.date(bySettingHour: calendar.component(.hour, from: next), minute: 0, second: 0, of: next) ?? next
-    }
 }
 
-private struct TaskRow: View {
+struct TaskRow: View {
     let task: TaskItem
     let complete: () -> Void
     @State private var checked = false
@@ -106,14 +66,26 @@ private struct TaskRow: View {
             .buttonStyle(.plain)
             .help("Marcar como hecha")
             VStack(alignment: .leading, spacing: 2) {
-                Text(task.title)
-                    .font(.callout)
-                    .strikethrough(checked)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let due = task.due {
-                    Text(Self.format(due, hasTime: task.hasTime))
-                        .font(.caption2)
-                        .foregroundStyle(due < .now ? Theme.hot : .secondary)
+                HStack(spacing: 4) {
+                    if let marks = [9: "!", 5: "!!", 1: "!!!"][task.priority] {
+                        Text(marks).font(.callout.weight(.bold)).foregroundStyle(Theme.hot)
+                    }
+                    Text(task.title)
+                        .font(.callout)
+                        .strikethrough(checked)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if task.due != nil || task.repeats != nil {
+                    HStack(spacing: 6) {
+                        if let due = task.due {
+                            Text(Self.format(due, hasTime: task.hasTime))
+                                .foregroundStyle(due < .now && !Calendar.current.isDateInToday(due) || (task.hasTime && due < .now) ? Theme.hot : .secondary)
+                        }
+                        if let repeats = task.repeats {
+                            Label(repeats.title, systemImage: "repeat").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.caption2)
                 }
             }
             Spacer(minLength: 0)

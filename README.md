@@ -14,7 +14,7 @@ Al hacer clic se abre un popup de vidrio (Liquid Glass, en negro con acento dora
 |---|---|
 | **⇧⌘V** | Historial del portapapeles: elegís qué pegar entre lo último que copiaste |
 | **⌃⌥D** | Minimizar todo: manda todas las ventanas al Dock y deja el escritorio al frente |
-| **⌃⌥R** | Tarea rápida: escribís "Entregar TP mañana a las 9" y queda anotada con aviso |
+| **⌃⌥R** | Tarea rápida: escribís "Gym todos los lunes a las 19 #Personal !!" y queda anotada, con repetición, lista y prioridad |
 
 Los atajos se pueden cambiar o apagar en Ajustes.
 
@@ -62,10 +62,21 @@ Las apps abiertas ordenadas por **uso de CPU**, con su **memoria**. Cada app sum
 
 ### ✅ Tareas
 Tus **Recordatorios de Apple** dentro de MacUtils: se sincronizan con el iPhone por iCloud, sirven con Siri y macOS manda los avisos a la hora.
-- **Agregar y tildar**, con **fecha y hora de aviso** opcional (la campanita).
+- **Agregar y tildar**, con **fecha y hora de aviso**, **repetición**, **lista** y **prioridad**.
 - **Varias listas:** elegís cuáles ver (Facultad, Personal…) y en cuál se agregan las nuevas.
 - **En el escritorio:** como son Recordatorios de Apple, el **widget de Recordatorios de macOS** muestra las mismas tareas, integrado de verdad (las carpetas se acomodan alrededor y se tildan desde ahí). Se agrega con clic derecho en el escritorio → *Editar widgets*.
-- **Tarea rápida (⌃⌥R):** desde cualquier app, escribís la tarea con la fecha en palabras ("parcial el viernes 18:30", "pagar la luz mañana") y MacUtils la entiende. Si solo decís el día, queda como tarea de todo el día.
+- **Tarea rápida (⌃⌥R):** desde cualquier app. Se escribe natural y MacUtils lo entiende; debajo aparecen botones (📅 🔁 📋 ❗) con lo que entendió, para cambiarlo sin escribir:
+
+  | Escribís | Queda |
+  |---|---|
+  | `Entregar TP mañana a las 9` | mañana 9:00, con aviso |
+  | `Estudiar una hora al día` | todos los días, desde hoy |
+  | `Gym todos los lunes a las 19 #Personal !!` | cada lunes 19:00, lista Personal, prioridad media |
+  | `Regar plantas cada 3 días` | cada 3 días |
+  | `Repasar de lunes a viernes #Facultad` | días hábiles, lista Facultad |
+  | `Pagar alquiler todos los meses !!!` | cada mes, prioridad alta |
+
+  `#Lista` usa esa lista (si no existe, la crea) y `!` `!!` `!!!` son prioridad baja, media y alta. Si solo decís el día, queda como tarea de todo el día. La duración ("una hora") queda en el título: Recordatorios no tiene ese campo.
 
 ### 🧹 Limpieza
 Tocás **Analizar**, ves cuánto ocupa cada categoría, tildás lo que quieras y confirmás. **Nunca borra sin confirmar** y solo analiza cuando lo pedís.

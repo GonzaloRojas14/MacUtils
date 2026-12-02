@@ -36,14 +36,6 @@ final class ClipboardPicker {
         return history.items.filter { $0.title.localizedCaseInsensitiveContains(query) }
     }
 
-    /// Pegar automáticamente necesita el permiso de Accesibilidad. Sin él, el
-    /// ítem queda en el portapapeles y se pega con ⌘V.
-    static var canAutoPaste: Bool { AXIsProcessTrusted() }
-
-    static func requestAutoPaste() {
-        AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-    }
-
     func toggle() {
         panel?.isVisible == true ? close() : show()
     }
@@ -72,7 +64,7 @@ final class ClipboardPicker {
     func paste(_ item: ClipboardHistory.Item, plainText: Bool = false) {
         history.copy(item, plainText: plainText)
         close()
-        guard Self.canAutoPaste else { return }
+        guard Accessibility.isTrusted else { return } // sin permiso: queda copiado y se pega con ⌘V
         // Un instante para que la app de atrás vuelva a recibir el teclado.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             let source = CGEventSource(stateID: .combinedSessionState)

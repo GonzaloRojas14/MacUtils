@@ -42,7 +42,7 @@ struct ClipboardView: View {
                 }
             }
 
-            Text(ClipboardPicker.canAutoPaste
+            Text(Accessibility.isTrusted
                  ? "↩ pegar · ⇧↩ sin formato · ⌘P fijar · ⌘⌫ borrar · esc"
                  : "↩ copia · pegá con ⌘V (activá el pegado automático en Ajustes)")
                 .font(.caption)

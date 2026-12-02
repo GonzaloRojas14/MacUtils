@@ -27,7 +27,7 @@ enum ShowDesktop {
 
     static func toggle() {
         guard AXIsProcessTrusted() else {
-            ClipboardPicker.requestAutoPaste() // pide el permiso de Accesibilidad
+            Accessibility.request()
             return
         }
         // Si quedan ventanas que minimizamos nosotros, este toque las devuelve.

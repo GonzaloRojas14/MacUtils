@@ -3,7 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     let clipboard: ClipboardPicker
-    @State private var canAutoPaste = ClipboardPicker.canAutoPaste
+    @State private var canAutoPaste = Accessibility.isTrusted
 
     var body: some View {
         VStack(spacing: 12) {
@@ -39,7 +39,7 @@ struct SettingsView: View {
                                 .foregroundStyle(Theme.cool)
                         } else {
                             Button("Activar pegado automático…") {
-                                ClipboardPicker.requestAutoPaste()
+                                Accessibility.request()
                             }
                             .buttonStyle(.glass)
                             .controlSize(.small)
@@ -83,7 +83,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .onAppear { canAutoPaste = ClipboardPicker.canAutoPaste }
+        .onAppear { canAutoPaste = Accessibility.isTrusted }
         .onChange(of: settings.clipboardEnabled) { applyClipboard() }
         .onChange(of: settings.clipboardShortcut) { applyClipboard() }
         .onChange(of: settings.desktopShortcutEnabled) { applyDesktop() }

@@ -239,3 +239,38 @@ struct TasksTests {
         #expect(sorted.map(\.title) == ["vencida", "en una hora", "mañana", "a sin fecha", "b sin fecha"])
     }
 }
+
+@Suite("Tarea rápida: fecha escrita en español")
+struct QuickTaskParserTests {
+    private let calendar = Calendar.current
+
+    @Test(arguments: [
+        ("Entregar TP mañana a las 9", "Entregar TP", true, 9),
+        ("llamar a mamá a las 21", "llamar a mamá", true, 21),
+        ("parcial el viernes 18:30", "parcial", true, 18),
+        ("turno médico 10/12 a las 10:30", "turno médico", true, 10),
+    ])
+    func withTime(text: String, title: String, hasTime: Bool, hour: Int) throws {
+        let result = QuickTaskParser.parse(text)
+        #expect(result.title == title)
+        #expect(result.hasTime == hasTime)
+        #expect(calendar.component(.hour, from: try #require(result.due)) == hour)
+    }
+
+    @Test(arguments: [("pagar la luz mañana", "pagar la luz"), ("estudiar el 15/12", "estudiar"), ("reunión el lunes", "reunión")])
+    func dayOnlyIsAllDay(text: String, title: String) {
+        let result = QuickTaskParser.parse(text)
+        #expect(result.title == title)
+        #expect(result.due != nil)
+        #expect(!result.hasTime) // sin hora inventada: todo el día
+    }
+
+    @Test func withoutDate() {
+        #expect(QuickTaskParser.parse("  leer apunte ") == .init(title: "leer apunte", due: nil, hasTime: false))
+    }
+
+    @Test func tomorrowIsTomorrow() throws {
+        let due = try #require(QuickTaskParser.parse("Entregar TP mañana a las 9").due)
+        #expect(calendar.isDateInTomorrow(due))
+    }
+}

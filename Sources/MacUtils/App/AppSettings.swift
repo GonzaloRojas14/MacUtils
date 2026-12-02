@@ -51,6 +51,15 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(tasksWidget, forKey: "tasksWidget") }
     }
 
+    /// Atajo para anotar una tarea rápida (prendido por defecto, ⌃⌥R).
+    var quickTaskEnabled = UserDefaults.standard.object(forKey: "quickTaskEnabled") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(quickTaskEnabled, forKey: "quickTaskEnabled") }
+    }
+
+    var quickTaskShortcut = TaskShortcut(rawValue: UserDefaults.standard.string(forKey: "quickTaskShortcut") ?? "") ?? .controlOptionR {
+        didSet { UserDefaults.standard.set(quickTaskShortcut.rawValue, forKey: "quickTaskShortcut") }
+    }
+
     /// Abrir MacUtils al iniciar sesión (lo administra macOS con SMAppService).
     var launchAtLogin = SMAppService.mainApp.status == .enabled {
         didSet {

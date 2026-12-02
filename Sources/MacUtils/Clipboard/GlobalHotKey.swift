@@ -52,7 +52,7 @@ enum DesktopShortcut: String, CaseIterable, Identifiable {
 /// para esto y, a diferencia de escuchar todo el teclado, no necesita permisos.
 @MainActor
 enum GlobalHotKey {
-    enum Slot: UInt32 { case clipboard = 1, desktop = 2 }
+    enum Slot: UInt32 { case clipboard = 1, desktop = 2, quickTask = 3 }
 
     private static var references: [Slot: EventHotKeyRef] = [:]
     private static var actions: [Slot: () -> Void] = [:]

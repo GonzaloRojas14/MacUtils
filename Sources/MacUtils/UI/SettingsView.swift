@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     let clipboard: ClipboardPicker
     let reminders: RemindersStore
+    let quickTask: QuickTask
     @State private var canAutoPaste = Accessibility.isTrusted
 
     var body: some View {
@@ -60,6 +61,14 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                Toggle("Atajo para anotar una tarea rápida", isOn: $settings.quickTaskEnabled)
+                    .toggleStyle(.switch)
+                if settings.quickTaskEnabled {
+                    Picker("Atajo", selection: $settings.quickTaskShortcut) {
+                        ForEach(TaskShortcut.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
             }
 
             GlassCard(title: "Minimizar todo", symbol: "menubar.dock.rectangle") {
@@ -98,7 +107,13 @@ struct SettingsView: View {
         .onChange(of: settings.clipboardShortcut) { applyClipboard() }
         .onChange(of: settings.desktopShortcutEnabled) { applyDesktop() }
         .onChange(of: settings.desktopShortcut) { applyDesktop() }
+        .onChange(of: settings.quickTaskEnabled) { applyQuickTask() }
+        .onChange(of: settings.quickTaskShortcut) { applyQuickTask() }
         .onChange(of: settings.tasksWidget) { DesktopWidget.setVisible(settings.tasksWidget, store: reminders) }
+    }
+
+    private func applyQuickTask() {
+        quickTask.configure(enabled: settings.quickTaskEnabled, shortcut: settings.quickTaskShortcut)
     }
 
     private func applyDesktop() {

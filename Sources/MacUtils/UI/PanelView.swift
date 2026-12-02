@@ -6,6 +6,7 @@ struct PanelView: View {
     let clipboard: ClipboardPicker
     let mixer: AudioMixer
     let reminders: RemindersStore
+    let quickTask: QuickTask
     @Bindable var settings: AppSettings
     @State private var tab = PanelTab.monitor
 
@@ -20,7 +21,7 @@ struct PanelView: View {
                 case .sound: SoundView(mixer: mixer)
                 case .tasks: TasksView(store: reminders)
                 case .cleaner: CleanerView()
-                case .settings: SettingsView(settings: settings, clipboard: clipboard, reminders: reminders)
+                case .settings: SettingsView(settings: settings, clipboard: clipboard, reminders: reminders, quickTask: quickTask)
                 }
             }
             .transition(.blurReplace)

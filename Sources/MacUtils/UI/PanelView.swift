@@ -5,6 +5,7 @@ struct PanelView: View {
     let monitor: SystemMonitor
     let clipboard: ClipboardPicker
     let mixer: AudioMixer
+    let reminders: RemindersStore
     @Bindable var settings: AppSettings
     @State private var tab = PanelTab.monitor
 
@@ -17,6 +18,7 @@ struct PanelView: View {
                 case .monitor: MonitorView(monitor: monitor)
                 case .apps: AppsView(monitor: monitor)
                 case .sound: SoundView(mixer: mixer)
+                case .tasks: TasksView(store: reminders)
                 case .cleaner: CleanerView()
                 case .settings: SettingsView(settings: settings, clipboard: clipboard)
                 }

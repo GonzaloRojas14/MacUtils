@@ -7,6 +7,7 @@ struct MacUtilsApp: App {
     @State private var monitor: SystemMonitor
     @State private var clipboard: ClipboardPicker
     @State private var mixer = AudioMixer()
+    @State private var reminders = RemindersStore()
 
     init() {
         // `MacUtils --dump`: imprime los sensores encontrados y una lectura, y sale.
@@ -46,7 +47,7 @@ struct MacUtilsApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PanelView(monitor: monitor, clipboard: clipboard, mixer: mixer, settings: settings)
+            PanelView(monitor: monitor, clipboard: clipboard, mixer: mixer, reminders: reminders, settings: settings)
         } label: {
             // "6.2W · 48°". Solo se redibuja cuando cambia `menuBarText`.
             Text(monitor.menuBarText)

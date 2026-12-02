@@ -224,3 +224,18 @@ struct AudioTapModeTests {
         #expect(AppTap.gain(volume: 1, muted: true) == 0)          // aunque esté al 100 %
     }
 }
+
+@Suite("Tareas")
+struct TasksTests {
+    private func task(_ title: String, in hours: Double?) -> TaskItem {
+        TaskItem(id: title, title: title, due: hours.map { Date.now.addingTimeInterval($0 * 3600) },
+                 hasTime: true, listID: "l", listColor: .gray)
+    }
+
+    @Test func datedFirstThenUndatedByTitle() {
+        let sorted = [task("b sin fecha", in: nil), task("mañana", in: 24), task("vencida", in: -2),
+                      task("a sin fecha", in: nil), task("en una hora", in: 1)]
+            .sorted(by: RemindersStore.order)
+        #expect(sorted.map(\.title) == ["vencida", "en una hora", "mañana", "a sin fecha", "b sin fecha"])
+    }
+}

@@ -26,6 +26,10 @@
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>MacUtils intercepta el audio de cada app solo para bajarle el volumen o silenciarla. No graba ni guarda nada.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>MacUtils muestra tus Recordatorios en el popup y en el widget del escritorio, y te deja agregarlos y marcarlos como hechos.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>MacUtils muestra tus Recordatorios en el popup y en el widget del escritorio, y te deja agregarlos y marcarlos como hechos.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Gonzalo Rojas · Licencia MIT</string>
 </dict>
